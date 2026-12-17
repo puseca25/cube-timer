@@ -1,0 +1,16 @@
+{
+  "name": "cube-timer-scrambler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds vendor/scrambler.js: WCA scrambles and puzzle pictures for every event.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "cubing": "0.66.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

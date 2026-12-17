@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cube timer</title>
-<meta name="claude:search" content="A speedcubing timer for the 3x3 Rubik's cube with random-state scrambles, WCA-style 15 second inspection and a hold-to-start spacebar or touch timer. Solves sync across devices and can be imported from or exported to csTimer, with sessions, averages of 5, 12 and 100, and personal-best moments. A competition simulation runs an average-of-5 round with a judge calling inspection, a handwritten scorecard and a synthesized hall soundscape of crowd chatter, cube turning and applause. A GAN Smart Timer can be connected over Bluetooth so the physical stackmat-style timer runs each solve. High-contrast layout with a yellow scramble band, giant digits and a scramble preview net.">
+<meta name="claude:search" content="A speedcubing timer for all 17 WCA events, from 2x2 to 7x7, blindfolded, fewest moves, Megaminx, Square-1 and Clock, with official-style scrambles and a picture of each scrambled puzzle. Inspection, a hold-to-start timer, sessions, averages and personal-best moments; solves sync across devices and import from or export to csTimer. A competition simulation runs a round in each event's format with a judge, scorecard and synthesized hall sound. A GAN Smart Timer connects over Bluetooth. Yellow scramble band, giant digits.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,24 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(
 #band button{background:transparent;border-color:rgba(0,0,0,.35);color:var(--bink)}
 #band button:hover{border-color:#000;background:rgba(0,0,0,.06)}
 #band button:focus-visible{outline-color:#000}
-#net{width:150px;height:113px;flex:none}
+#net{width:150px;height:113px;display:block}
+#net.wide{width:210px;height:132px}
+#netBtn{flex:none;padding:0;border:0!important;background:none!important;min-height:0;border-radius:8px;cursor:zoom-in}
+#scr{white-space:pre-line;overflow-wrap:break-word}
+#scr.long{font-size:clamp(15px,1.45vw,20px)}
+#scr.lines{font-size:clamp(11px,1.35vw,17px);line-height:1.3;word-spacing:0}
+#mbCtl{flex:none;display:flex;align-items:center;gap:8px;font-weight:600}
+#mbCtl select{background:transparent;border-color:rgba(0,0,0,.35);color:var(--bink)}#mbCtl option{color:#111;background:#fff}
+.mbl{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-height:34vh;overflow:auto;font:600 clamp(14px,1.5vw,18px)/1.35 var(--mono)}
+.mbl li{display:grid;grid-template-columns:2ch 72px minmax(0,1fr);gap:12px;align-items:center}.mbl svg{width:72px;height:54px}
+#evSel{font-weight:700}
+#fm{width:min(620px,100%);display:grid;gap:12px;user-select:text;-webkit-user-select:text;touch-action:auto}
+textarea{font:600 18px/1.5 var(--mono);width:100%;min-height:92px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#fmMsg{margin:0;min-height:24px;color:var(--mut)}#fmMsg.bad{color:var(--red);font-weight:600}#fmMsg.good{color:var(--green);font-weight:600}
+#time.wordy{font-size:clamp(48px,9vw,130px)}
+#bigNet{width:100%;max-height:60vh;display:block;background:var(--band);border-radius:12px;padding:16px}
+.grp{margin:8px 0 0;font-weight:600;font-size:14px;color:var(--mut)}
 
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
 #stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default;position:relative;min-height:0}
@@ -102,7 +119,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 input[type=text]{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
 .dlg hr{border:0;border-top:1px solid var(--line);margin:0}
 .big{font:800 64px/1 var(--num);font-variant-numeric:tabular-nums}
-.scrbox{font:600 17px/1.5 var(--mono);background:var(--panel);border-radius:10px;padding:12px 14px;word-spacing:.15em}
+.scrbox{white-space:pre-line;max-height:40vh;overflow:auto;font:600 17px/1.5 var(--mono);background:var(--panel);border-radius:10px;padding:12px 14px;word-spacing:.15em}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
 .keys kbd{font:600 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 7px;justify-self:start}
 .slist{display:grid;gap:6px}
@@ -151,7 +168,16 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
 .hist .hr span{text-align:right}
 .hist .hr .pbr{color:var(--blue)}
 .hist .hr.hd{color:var(--mut);font-size:13px;border-top:0}
+.hist .rr{display:grid;grid-template-columns:3ch minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:8px;padding:6px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;align-items:baseline}
+.hist .rr span{text-align:right}.hist .rr span:nth-child(-n+2){text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .rr.adv{box-shadow:inset 3px 0 0 var(--green)}.hist .rr.me{background:light-dark(#fff1a8,#3a3200);font-weight:700}
+.hist .rr.gap{color:var(--mut);border-top:1px dashed var(--line);justify-content:center;display:block;text-align:center;padding:2px}
+.hist .rr.hd{color:var(--mut);font-size:13px;border-top:0}
+.hist .note{color:var(--mut);font-size:14px;margin:4px 0 8px}
 body.live #compCtl{visibility:hidden}
+/* desktop app updates */
+body:not(.native) .nat-only{display:none!important}
+#upChip{white-space:nowrap}#upChip:disabled{opacity:1;cursor:default}
 /* bluetooth timer */
 .bt{display:flex;align-items:center;gap:8px}
 .bt i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}
@@ -174,7 +200,10 @@ body.live #compCtl{visibility:hidden}
  .list th{position:static}
 }
 @media (max-width:560px){
- #net{width:104px;height:78px}
+ #net{width:104px;height:78px}#net.wide{width:124px;height:84px}
+ #band:has(#scr.long,#scr.lines){flex-wrap:wrap}#band:has(#scr.long,#scr.lines) .scr{flex-basis:100%}
+ .mbl li{grid-template-columns:2ch 56px minmax(0,1fr);gap:8px}.mbl svg{width:56px;height:42px}
+ #evSel,#sess{flex:1 1 130px}
  #band{gap:12px;align-items:flex-start}
  .brand span,.sync span,.bt span{display:none}
  header{gap:8px}
@@ -187,13 +216,15 @@ body.live #compCtl{visibility:hidden}
 <body>
 <header>
   <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="currentColor"/><g fill="#ffd500"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="11.75" y="4" width="6.5" height="6.5" rx="1.5" fill="#1a55e0"/><rect x="19.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="11.75" width="6.5" height="6.5" rx="1.5" fill="#00a651"/><rect x="11.75" y="11.75" width="6.5" height="6.5" rx="1.5" fill="#fff"/><rect x="19.5" y="11.75" width="6.5" height="6.5" rx="1.5" fill="#e0262f"/><rect x="4" y="19.5" width="6.5" height="6.5" rx="1.5" fill="#ff7a00"/><rect x="11.75" y="19.5" width="6.5" height="6.5" rx="1.5"/><rect x="19.5" y="19.5" width="6.5" height="6.5" rx="1.5" fill="#fff"/></g></svg><span>Cube timer</span></div>
+  <select id="evSel" aria-label="Event" class="prac-only"></select>
   <select id="sess" aria-label="Session" class="prac-only"></select>
   <button id="sessBtn" type="button" class="prac-only">Sessions</button>
   <span class="grow"></span>
-  <label class="sw prac-only"><input type="checkbox" id="inspT" checked> Inspection</label>
+  <label class="sw prac-only" id="inspL"><input type="checkbox" id="inspT" checked> Inspection</label>
   <label class="sw prac-only" title="Focus mode hides personal-best celebrations"><input type="checkbox" id="focusT"> Focus</label>
   <span id="sync" class="sync" role="status"><i></i><span>Connecting</span></span>
   <button id="instBtn" type="button" hidden>Install app</button>
+  <button id="upChip" type="button" class="nat-only" hidden>Restart to update</button>
   <button id="btBtn" type="button" class="bt" aria-label="Bluetooth timer"><i></i><span>Connect timer</span></button>
   <button id="compBtn" type="button" class="pri">Competition</button>
   <button id="setBtn" type="button" class="prac-only">Settings</button>
@@ -203,10 +234,10 @@ body.live #compCtl{visibility:hidden}
 <section id="band" aria-label="Scramble">
   <div class="scr">
     <p id="scrLbl" class="comp-only"></p>
-    <p id="scr" class="wait">Preparing random-state scrambles…</p>
-    <div class="row"><button id="nextS" type="button" class="prac-only">Next</button><button id="copyS" type="button">Copy</button></div>
+    <p id="scr" class="wait">Preparing scrambles…</p>
+    <div class="row"><label id="mbCtl" hidden>Cubes <select id="mbN"></select></label><button id="nextS" type="button" class="prac-only">Next</button><button id="copyS" type="button">Copy</button></div>
   </div>
-  <svg id="net" viewBox="-0.15 -0.15 12.3 9.3" role="img" aria-label="Scrambled cube preview"></svg>
+  <button id="netBtn" type="button" aria-label="Show the scrambled puzzle larger"><svg id="net" viewBox="-0.15 -0.15 12.3 9.3" role="img" aria-label="Scrambled puzzle preview"></svg></button>
 </section>
 
 <main>
@@ -214,10 +245,12 @@ body.live #compCtl{visibility:hidden}
     <div id="pb" hidden></div>
     <div class="ccard comp-only" id="cIntro" hidden>
       <h2 id="ciTitle">3x3 · First round</h2>
-      <p>Five attempts, scored as an average of 5 like an official round. A judge calls 8 and 12 seconds during inspection, the timer needs a 0.55 s hold like a stackmat, and once you sign a result it stays.</p>
+      <div class="row"><label class="field"><span>Event</span><select id="cEv"></select></label><label class="field"><span>Competition</span><select id="cLvl"></select></label></div>
+      <p id="ciPlan" class="kick"></p>
+      <p id="ciText"></p>
       <label class="field"><span>Hall noise</span><input type="range" id="cCrowd" min="0" max="100" step="5"></label>
       <div class="row"><label class="sw"><input type="checkbox" id="cAnn"> Announcer</label><label class="sw"><input type="checkbox" id="cJudge"> Judge voice</label><label class="sw"><input type="checkbox" id="cWaits"> Waits between attempts</label></div>
-      <div class="row"><button type="button" class="pri" id="ciGo">Start round</button></div>
+      <div class="row"><button type="button" class="pri" id="ciGo">Start round</button><button type="button" id="ciNew" hidden>Start a new competition</button></div>
     </div>
     <div class="ccard comp-only" id="cDone" hidden>
       <p id="cdKick" class="kick"></p>
@@ -228,6 +261,11 @@ body.live #compCtl{visibility:hidden}
     <div id="judge" class="judge comp-only" hidden><b>Judge</b><span></span></div>
     <div id="time" aria-live="off">0.00</div>
     <div id="sub">Press space to inspect</div>
+    <div id="fm" hidden>
+      <label class="field"><span>Your solution</span><textarea id="fmSol" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="R U R' U' …"></textarea></label>
+      <p id="fmMsg" role="status"></p>
+      <div class="row"><button type="button" class="pri" id="fmOk">Submit solution</button><button type="button" id="fmGo">Start 60 minutes</button></div>
+    </div>
     <div class="row comp-only" id="compCtl">
       <div class="pen" id="cpen" hidden>
         <button type="button" data-p="0" aria-pressed="false">OK</button>
@@ -242,18 +280,19 @@ body.live #compCtl{visibility:hidden}
       <button type="button" data-p="-1" aria-pressed="false">DNF</button>
       <button type="button" id="delLast">Delete</button>
     </div>
-    <div class="quick prac-only"><span>ao5<b id="qa5">–</b></span><span>ao12<b id="qa12">–</b></span></div>
+    <div class="quick prac-only" id="quick"></div>
   </section>
   <aside aria-label="Statistics">
     <div class="comp-only" id="compSide">
       <div class="paper" id="card"></div>
+      <div class="hist" id="cResW" hidden><h3 id="cResH"></h3><div id="cRes"></div></div>
       <div class="hist"><h3>Past rounds</h3><div id="hist"></div></div>
     </div>
     <div class="prac-only" id="prac" style="display:contents">
     <div class="stats"><table><thead><tr><th></th><th>Current</th><th>Best</th></tr></thead><tbody id="statB"></tbody></table></div>
     <div class="meta"><span>Solves <b id="mCount">0</b></span><span>Mean <b id="mMean">–</b></span></div>
     <div class="list">
-      <table><thead><tr><th>#</th><th>Time</th><th>ao5</th><th>ao12</th></tr></thead><tbody id="listB"></tbody></table>
+      <table><thead><tr id="listH"></tr></thead><tbody id="listB"></tbody></table>
       <div class="empty" id="empty">Your solves will appear here. Press space (or touch the timer) to start.</div>
       <button id="more" type="button" hidden>Show more</button>
     </div>
@@ -283,13 +322,19 @@ body.live #compCtl{visibility:hidden}
     <p id="ghMsg" role="status"></p>
   </div>
   <hr class="sa-only">
-  <div><h3>Import from csTimer</h3><p>In csTimer open Export, choose “Export to file”, then pick that file here. Each csTimer session becomes a session here; solves already imported are skipped.</p></div>
+  <div><h3>Import from csTimer</h3><p>In csTimer open Export, choose “Export to file”, then pick that file here. Each csTimer session becomes a session here, with its event; solves already imported are skipped.</p></div>
   <input type="file" id="impF" accept=".txt,.json,application/json,text/plain">
   <div id="impInfo" hidden></div>
   <div class="prog" id="impProg" hidden><i></i></div>
   <hr>
   <div><h3>Export</h3><p>Saves every session in csTimer’s format, so it imports straight back into csTimer or here.</p></div>
   <div class="row"><button type="button" id="expBtn">Download export</button><button type="button" id="expCopy">Copy export</button></div>
+  <div class="nat-only dlg" style="padding:0;gap:12px">
+    <div><h3>App updates</h3><p id="upTxt">Updates are checked every time you open the app.</p></div>
+    <div class="prog" id="upProg" hidden><i></i></div>
+    <div class="row"><button type="button" id="upCheck">Check now</button><button type="button" class="pri" id="upGo" hidden>Restart to update</button></div>
+  </div>
+  <hr class="nat-only">
   <hr>
   <div><h3>Keys</h3></div>
   <div class="keys">
@@ -307,9 +352,10 @@ body.live #compCtl{visibility:hidden}
 <dialog id="sessD"><form method="dialog" class="dlg">
   <h2>Sessions</h2>
   <div class="slist" id="sList"></div>
-  <div class="row"><label class="field" style="flex:1"><span>New session</span><input type="text" id="newName" placeholder="e.g. One-handed" maxlength="40"></label><button type="button" id="addSess" style="align-self:end">Add</button></div>
+  <div class="row"><label class="field" style="flex:1"><span>New session</span><input type="text" id="newName" placeholder="e.g. Warm-up" maxlength="40"></label><label class="field"><span>Event</span><select id="newEv"></select></label><button type="button" id="addSess" style="align-self:end">Add</button></div>
   <hr>
   <div class="row"><label class="field" style="flex:1"><span>Rename current session</span><input type="text" id="renName" maxlength="40"></label><button type="button" id="renSess" style="align-self:end">Rename</button></div>
+  <label class="field"><span>Event for the current session</span><select id="sessEv"></select></label>
   <div class="row"><button type="button" id="delSess">Delete current session</button></div>
   <button class="pri" value="close">Done</button>
 </form></dialog>
@@ -322,6 +368,21 @@ body.live #compCtl{visibility:hidden}
     <button type="button" data-p="0">OK</button><button type="button" data-p="2000">+2</button><button type="button" data-p="-1">DNF</button><button type="button" id="sdDel">Delete</button>
   </div>
   <button class="pri" value="close">Close</button>
+</form></dialog>
+
+<dialog id="netD" style="width:min(820px,calc(100vw - 32px))"><form method="dialog" class="dlg">
+  <h2 id="ndTitle"></h2>
+  <svg id="bigNet" role="img" aria-label="Scrambled puzzle"></svg>
+  <p id="ndHold"></p>
+  <button class="pri" value="close">Close</button>
+</form></dialog>
+
+<dialog id="mbD"><form method="dialog" class="dlg">
+  <h2>How many did you solve?</h2>
+  <p id="mbTime"></p>
+  <div class="row"><label class="field"><span>Cubes solved</span><select id="mbS"></select></label></div>
+  <p id="mbRes" role="status"></p>
+  <div class="row"><button type="button" class="pri" id="mbOk">Save result</button><button type="button" id="mbNo">Discard attempt</button></div>
 </form></dialog>
 
 <dialog id="btD"><form method="dialog" class="dlg">
@@ -490,7 +551,7 @@ const LS = {
 };
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const use = n => (window.claude && window.claude.use) ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
-// the same file runs as a Claude artifact and as a plain web page (GitHub Pages, or opened from disk)
+// the same file runs as a Claude artifact and as a plain web page (puseca.com, the desktop app, or opened from disk)
 const STANDALONE = !(window.claude && window.claude.use);
 if (STANDALONE) document.body.classList.add('sa');
 // the Windows desktop app exposes its native Bluetooth helper here (no browser Bluetooth involved)
@@ -501,26 +562,82 @@ if (NATIVE) document.body.classList.add('native');
 const fmt = ms => {
   if (ms == null) return '–';
   if (ms === Infinity) return 'DNF';
-  const cs = Math.floor(ms / 10), s = Math.floor(cs / 100), c = cs % 100, m = Math.floor(s / 60);
-  return (m ? m + ':' + String(s % 60).padStart(2, '0') : s) + '.' + String(c).padStart(2, '0');
+  const cs = Math.floor(ms / 10), s = Math.floor(cs / 100), c = cs % 100, m = Math.floor(s / 60), h = Math.floor(m / 60), z = v => String(v).padStart(2, '0');
+  if (m >= 10) return (h ? h + ':' + z(m % 60) : m) + ':' + z(s % 60);      // WCA: 10 minutes and over is kept to the second
+  return (m ? m + ':' + z(s % 60) : s) + '.' + z(c);
 };
-const fmtAvg = ms => ms == null ? '–' : ms === Infinity ? 'DNF' : fmt(Math.round(ms / 10) * 10);
-const eff = s => s.p === -1 ? Infinity : s.t + (s.p > 0 ? s.p : 0);
-const label = s => s.p === -1 ? 'DNF' : s.p > 0 ? fmt(s.t + s.p) + '+' : fmt(s.t);
+const fmtAvg = ms => ms == null ? '–' : ms === Infinity ? 'DNF' : fmt(ms >= 599995 ? Math.round(ms / 1000) * 1000 : Math.round(ms / 10) * 10);
 const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+/* ---------- events ----------
+   fmt is the WCA round format: a5 average of 5, m3 mean of 3, b5/b3/b1 best of that many.
+   kind: '' timed, 'bld' blindfolded (no inspection), 'fm' counted in moves, 'mb' multi-blind. */
+const EVS = {
+  '333': { n: '3x3', say: 'three by three', fmt: 'a5', cst: '333' }, '222': { n: '2x2', say: 'two by two', fmt: 'a5', cst: '222so' },
+  '444': { n: '4x4', say: 'four by four', fmt: 'a5', cst: '444wca' }, '555': { n: '5x5', say: 'five by five', fmt: 'a5', cst: '555wca' },
+  '666': { n: '6x6', say: 'six by six', fmt: 'm3', cst: '666wca' }, '777': { n: '7x7', say: 'seven by seven', fmt: 'm3', cst: '777wca' },
+  '333bf': { n: '3x3 blindfolded', say: 'three by three blindfolded', fmt: 'b5', kind: 'bld', cst: '333ni' },
+  '333fm': { n: '3x3 fewest moves', say: 'three by three fewest moves', fmt: 'm3', kind: 'fm', cst: '333fm' },
+  '333oh': { n: '3x3 one-handed', say: 'three by three one handed', fmt: 'a5', cst: '333oh' },
+  clock: { n: 'Clock', say: 'clock', fmt: 'a5', cst: 'clkwca', hold: '12 o’clock up, either side facing you. The left picture is the side facing you once the scramble is done.' },
+  minx: { n: 'Megaminx', say: 'megaminx', fmt: 'a5', cst: 'mgmp' },
+  pyram: { n: 'Pyraminx', say: 'pyraminx', fmt: 'a5', cst: 'pyrso', hold: 'Yellow on the bottom, green facing you.' },
+  skewb: { n: 'Skewb', say: 'skewb', fmt: 'a5', cst: 'skbso', hold: 'White on top, green on the front-left.' },
+  sq1: { n: 'Square-1', say: 'square one', fmt: 'a5', cst: 'sqrs', hold: 'Red facing you with yellow on top, so the smaller part of the middle slice is on the left. The right picture is the bottom, seen from below with the front at the top.' },
+  '444bf': { n: '4x4 blindfolded', say: 'four by four blindfolded', fmt: 'b3', kind: 'bld', cst: '444bld' },
+  '555bf': { n: '5x5 blindfolded', say: 'five by five blindfolded', fmt: 'b3', kind: 'bld', cst: '555bld' },
+  '333mbf': { n: '3x3 multi-blind', say: 'three by three multi blind', fmt: 'b1', kind: 'mb', cst: 'r3ni' }
+};
+const EV_ORDER = ['333', '222', '444', '555', '666', '777', '333bf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333mbf'];
+const kind = ev => (EVS[ev] || {}).kind || '';
+const evOpts = sel => EV_ORDER.map(e => '<option value="' + e + '"' + (e === sel ? ' selected' : '') + '>' + EVS[e].n + '</option>').join('');
+function guessEv(name) {       // sessions made before events existed, or imported ones that don't say
+  const s = String(name || '').toLowerCase(), bl = /bld|blind|\bbf\b/.test(s), sz = /([2-7])\s*[x×]\s*\1|\b([2-7])\2\2/.exec(s), d = sz && (sz[1] || sz[2]);
+  if (/multi|mbld|mbf/.test(s)) return '333mbf';
+  if (bl || /\b[345]bld/.test(s)) return d === '4' || /4bld/.test(s) ? '444bf' : d === '5' || /5bld/.test(s) ? '555bf' : '333bf';
+  if (/fmc|fewest/.test(s)) return '333fm';
+  if (/one.?hand|\boh\b/.test(s)) return '333oh';
+  if (/mega|minx/.test(s)) return 'minx';
+  if (/pyra/.test(s)) return 'pyram';
+  if (/skewb/.test(s)) return 'skewb';
+  if (/sq.?1|square/.test(s)) return 'sq1';
+  if (/clock/.test(s)) return 'clock';
+  return d ? d.repeat(3) : '333';
+}
+const CST_OLD = [[/^r3/, '333mbf'], [/^333ni|^333bld/, '333bf'], [/^333fm/, '333fm'], [/^333oh/, '333oh'], [/^444bld/, '444bf'], [/^555bld/, '555bf'], [/^222/, '222'], [/^(444|4edge)/, '444'], [/^(555|5edge)/, '555'], [/^(666|6edge)/, '666'], [/^(777|7edge)/, '777'], [/^clk/, 'clock'], [/^mgm/, 'minx'], [/^pyr/, 'pyram'], [/^skb/, 'skewb'], [/^sq/, 'sq1'], [/^333/, '333']];
+const fromCst = t => { if (!t) return null; const e = EV_ORDER.find(k => EVS[k].cst === t); if (e) return e; const m = CST_OLD.find(([r]) => r.test(t)); return m ? m[1] : null; };
+const normSess = x => ({ id: String(x.id), name: String(x.name || 'Session').slice(0, 40), ev: EVS[x.ev] ? x.ev : guessEv(x.name) });
+
+/* results. Fewest moves keeps its move count as m:[moves] (t is moves x 1000, as csTimer does);
+   multi-blind keeps m:[solved, attempted] and ranks by points, then time, then cubes missed */
+const mbEnc = (m, t) => (99 - Math.min(99, 2 * m[0] - m[1])) * 1e9 + Math.floor(t / 1000) * 1000 + Math.min(999, m[1] - m[0]);
+function mbFmt(v) {
+  const pts = 99 - Math.floor(v / 1e9), r = v % 1e9, miss = r % 1000, s = Math.floor(r / 1000), solved = pts + miss;
+  return solved + '/' + (solved + miss) + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function mbOut(s, n) { return s * 2 - n < 0 || s < 2; }        // fewer solved than missed, or only one solved, is a DNF
+const out = s => s.p === -1 || !!(s.m && s.m.length === 2 && mbOut(s.m[0], s.m[1]));
+const eff = s => out(s) ? Infinity : s.m && s.m.length === 2 ? mbEnc(s.m, s.t + (s.p > 0 ? s.p : 0)) : s.t + (s.p > 0 ? s.p : 0);
+const label = s => out(s) ? 'DNF' : s.m ? (s.m.length === 2 ? mbFmt(eff(s)) : String(s.m[0])) : s.p > 0 ? fmt(s.t + s.p) + '+' : fmt(s.t);
+const fmtS = (v, ev) => v == null ? '–' : v === Infinity ? 'DNF' : kind(ev) === 'fm' ? String(Math.round(v / 1000)) : kind(ev) === 'mb' ? mbFmt(v) : fmt(v);
+const fmtA = (v, ev) => v == null ? '–' : v === Infinity ? 'DNF' : kind(ev) === 'fm' ? (v / 1000).toFixed(2) : fmtAvg(v);
+
+// which averages each event shows: WCA ranks 6x6, 7x7, blindfolded and fewest moves by a mean of 3
+const AVGS = ev => kind(ev) === 'mb' ? [] : EVS[ev].fmt === 'a5' ? [5, 12, 100] : [3, 5, 12, 100];
+const AN = N => (N === 3 ? 'mo' : 'ao') + N;
 function avg(vals) {
-  const n = vals.length, k = Math.ceil(n * 0.05), v = vals.slice().sort(cmp);
+  const n = vals.length, k = n === 3 ? 0 : Math.ceil(n * 0.05), v = vals.slice().sort(cmp);
   if (v.filter(x => x === Infinity).length > k) return Infinity;
   const mid = v.slice(k, n - k);
   return mid.reduce((a, b) => a + b, 0) / mid.length;
 }
-function stats(list) {
-  const e = list.map(eff), n = e.length, out = { n, single: null, last: n ? e[n - 1] : null, cur: {}, best: {}, roll: {}, mean: null };
+function stats(list, ev) {
+  const e = list.map(eff), n = e.length, out = { n, single: null, last: n ? e[n - 1] : null, cur: {}, best: {}, roll: {}, mean: null, ev };
   if (n) out.single = e.reduce((a, b) => b < a ? b : a, Infinity);
   const ok = e.filter(x => x !== Infinity);
   out.ok = ok.length;
-  if (ok.length) out.mean = ok.reduce((a, b) => a + b, 0) / ok.length;
-  for (const N of [5, 12, 100]) {
+  if (ok.length && kind(ev) !== 'mb') out.mean = ok.reduce((a, b) => a + b, 0) / ok.length;
+  for (const N of AVGS(ev)) {
     const r = new Array(n).fill(null);
     let best = null;
     for (let i = N - 1; i < n; i++) { r[i] = avg(e.slice(i - N + 1, i + 1)); if (best == null || r[i] < best) best = r[i]; }
@@ -530,7 +647,7 @@ function stats(list) {
 }
 
 /* ---------- state ---------- */
-const DEF = { sessions: [{ id: 's1', name: '3x3' }], cur: 's1', insp: true, hold: 300, show: 'full', beep: true, focus: false };
+const DEF = { sessions: [{ id: 's1', name: '3x3', ev: '333' }], cur: 's1', ev: '333', last: {}, mb: 3, insp: true, hold: 300, show: 'full', beep: true, focus: false };
 const S = { set: { ...DEF }, chunks: {}, dirty: new Set(), gen: {}, where: {}, list: [], st: null, page: 1 };
 let dev = LS.get('ct.dev', null); if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 10); LS.set('ct.dev', dev); }
 let key = LS.get('ct.last', 'local');      // which account's local copy we are showing
@@ -540,6 +657,7 @@ function loadLocal() {
   const d = LS.get('ct.data.' + key, null);
   if (d) {
     S.set = { ...DEF, ...(d.set || {}) };
+    S.set.sessions = (S.set.sessions || []).filter(x => x && x.id).map(normSess);
     S.chunks = d.chunks || {};
     S.dirty = new Set(d.dirty || []);
   }
@@ -564,7 +682,9 @@ function clean(s) {
   if (!isFinite(t) || t < 0) return null;
   const o = { i: String(s.i || rid()), t: Math.round(t), p: p === -1 ? -1 : Math.max(0, p), s: String(s.s || ''), d: Number(s.d) || 0, ss: String(s.ss || 's1') };
   if (s.c) o.c = String(s.c).slice(0, 500);
-  if (s.r) { o.r = String(s.r).slice(0, 40); o.a = Number(s.a) || 0; if (s.bl != null && isFinite(Number(s.bl))) o.bl = Number(s.bl); }
+  if (EVS[s.e]) o.e = s.e;
+  if (Array.isArray(s.m) && (s.m.length === 1 || s.m.length === 2) && s.m.every(v => Number.isInteger(v) && v >= 0)) o.m = s.m.slice();
+  if (s.r) { o.r = String(s.r).slice(0, 40); o.a = Number(s.a) || 0; if (s.bl != null && isFinite(Number(s.bl))) o.bl = Number(s.bl); if (s.rn) o.rn = String(s.rn).slice(0, 24); if (s.pl) o.pl = String(s.pl).slice(0, 12); }
   return o;
 }
 function rebuild() {
@@ -572,10 +692,12 @@ function rebuild() {
   for (const [cid, c] of Object.entries(S.chunks)) for (const s of c.solves) { all.push(s); S.where[s.i] = cid; }
   all.sort((a, b) => a.d - b.d);
   S.all = all;
-  if (!S.set.sessions.length) S.set.sessions = [{ id: 's1', name: '3x3' }];
+  if (!S.set.sessions.length) S.set.sessions = [{ id: 's1', name: '3x3', ev: '333' }];
   if (!S.set.sessions.some(x => x.id === S.set.cur)) S.set.cur = S.set.sessions[0].id;
-  S.list = all.filter(s => s.ss === S.set.cur);
-  S.st = stats(S.list);
+  const on = S.set.sessions.find(x => x.id === S.set.cur);
+  if (on.id !== 'comp' || !EVS[S.set.ev]) S.set.ev = on.ev;        // the session decides the event; Competition holds every event
+  S.list = all.filter(s => s.ss === S.set.cur && (s.ss !== 'comp' || (s.e || '333') === S.set.ev));
+  S.st = stats(S.list, S.set.ev);
 }
 
 /* ---------- cloud sync ---------- */
@@ -743,7 +865,7 @@ function onSnap(snap) {
     seen.add(d.id);
     const v = d.data() || {};
     if (d.id === 'settings') {
-      const rs = Array.isArray(v.sessions) ? v.sessions.filter(x => x && x.id).map(x => ({ id: String(x.id), name: String(x.name || 'Session').slice(0, 40) })) : DEF.sessions;
+      const rs = Array.isArray(v.sessions) ? v.sessions.filter(x => x && x.id).map(x => normSess(x.ev ? x : { ...x, ev: (S.set.sessions.find(y => y.id === x.id) || {}).ev })) : DEF.sessions;   // an older copy of the app drops the event: keep what this one knows
       if (!S.dirty.has('settings')) {
         const n = { ...DEF, ...v }; delete n.v;
         n.sessions = rs.length ? rs : DEF.sessions;
@@ -787,13 +909,15 @@ async function connect() {
 /* ---------- solve edits ---------- */
 function ownChunk() {
   let k = LS.get('ct.k.' + dev, 0), id;
-  while (((S.chunks[id = 'c-' + dev + '-' + k] || {}).solves || []).length >= 400) k++;
+  while (((S.chunks[id = 'c-' + dev + '-' + k] || {}).solves || []).length >= 400 || ((S.chunks[id] || {}).solves || []).reduce((a, s) => a + s.s.length, 0) > 90000) k++;   // big-cube scrambles are long
   LS.set('ct.k.' + dev, k);
   return id;
 }
 function addSolve(t, p, o = {}) {
   const before = S.st;
   const s = { i: rid(), t, p, s: o.s != null ? o.s : (cur ? cur.s : ''), d: Date.now(), ss: o.ss || S.set.cur };
+  if (o.m) s.m = o.m; if (o.c) s.c = o.c;
+  const e_ = o.e || (s.ss === 'comp' ? S.set.ev : null); if (e_ && e_ !== '333') s.e = e_;
   if (o.r) { s.r = o.r; s.a = o.a; if (o.bl != null) s.bl = o.bl; }
   const id = ownChunk();
   (S.chunks[id] = S.chunks[id] || { solves: [] }).solves.push(s);
@@ -803,7 +927,9 @@ function addSolve(t, p, o = {}) {
 }
 function setPen(sid, p) {
   const cid = S.where[sid]; if (!cid) return;
-  const s = S.chunks[cid].solves.find(x => x.i === sid); if (!s || s.p === p) return;
+  const s = S.chunks[cid].solves.find(x => x.i === sid); if (!s) return;
+  if (s.m && s.m.length === 2 && mbOut(s.m[0], s.m[1])) p = -1;
+  if (s.p === p) return;
   s.p = p; rebuild(); mark(cid); renderAll();
 }
 let undo = null;
@@ -827,10 +953,10 @@ function celebrate(a, b) {
   $('pb').hidden = true; $('time').classList.remove('pb');
   if (S.set.focus || !a || !b) return;
   const lines = [];
-  if (a.single != null && b.single < a.single) lines.push(['single', b.single, a.single, fmt]);
-  for (const N of [5, 12, 100]) if (a.best[N] != null && b.best[N] < a.best[N]) lines.push(['ao' + N, b.best[N], a.best[N], fmtAvg]);
+  if (a.single != null && b.single < a.single) lines.push(['single', b.single, a.single, fmtS]);
+  for (const N of AVGS(b.ev)) if (a.best[N] != null && b.best[N] < a.best[N]) lines.push([AN(N), b.best[N], a.best[N], fmtA]);
   if (!lines.length) return;
-  $('pb').innerHTML = 'New best ' + lines.map(l => esc(l[0])).join(' + ') + '<small>' + lines.map(l => esc(l[0] + ' ' + l[3](l[1]) + ' (was ' + l[3](l[2]) + ')')).join(' · ') + '</small>';
+  $('pb').innerHTML = 'New best ' + lines.map(l => esc(l[0])).join(' + ') + '<small>' + lines.map(l => esc(l[0] + ' ' + l[3](l[1], b.ev) + ' (was ' + l[3](l[2], b.ev) + ')')).join(' · ') + '</small>';
   $('pb').hidden = false; $('time').classList.add('pb');
   tone([660, 880, 1320], .09);
 }
@@ -850,90 +976,157 @@ function tone(freqs, gap) {
   });
 }
 
-/* ---------- scrambles (random-state via two-phase solver in a worker) ---------- */
-const CDN = STANDALONE ? new URL('vendor/', location.href).href : 'https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/';
-const queue = [], waiting = [];
-let cur = null, gen = null, scrSrc = 'pending';
-function want() { while (gen && gen.pending + queue.length < 3) { gen.pending++; gen.ask(); } }
-function gotScr(x) { gen.pending--; if (waiting.length) waiting.shift()(x); else queue.push(x); want(); }
-function nextScr() { return queue.length ? Promise.resolve(queue.shift()).then(x => (want(), x)) : new Promise(r => { waiting.push(r); want(); }); }
-function randomMove() {
-  const F = 'URFDLB', M = ['', "'", '2'], out = []; let a = -1, b = -1;
-  while (out.length < 25) { const f = Math.floor(Math.random() * 6); if (f === a || (f % 3 === a % 3 && f % 3 === b % 3)) continue; b = a; a = f; out.push(F[f] + M[Math.floor(Math.random() * 3)]); }
-  return { s: out.join(' '), f: null };
-}
-function startScrambler() {
-  const code = "importScripts('" + CDN + "cube.js','" + CDN + "solve.js');Cube.initSolver();postMessage({ready:1});onmessage=function(){var c=Cube.random();postMessage({s:Cube.inverse(c.solve()),f:c.asString()})};";
-  let w, ok = false;
-  const fallback = () => {
-    if (ok) return; ok = true; try { w && w.terminate(); } catch {}
-    const load = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
-    load(CDN + 'cube.js').then(() => load(CDN + 'solve.js')).then(() => {
-      setTimeout(() => {
-        window.Cube.initSolver(); scrSrc = 'rs';
-        gen = { pending: 0, ask() { setTimeout(() => { const c = window.Cube.random(); gotScr({ s: window.Cube.inverse(c.solve()), f: c.asString() }); }, 30); } };
-        want();
-      }, 50);
-    }).catch(() => { scrSrc = 'rm'; gen = { pending: 0, ask() { setTimeout(() => gotScr(randomMove()), 0); } }; want(); });
-  };
-  try {
-    w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
-    const t = setTimeout(fallback, 20000);
+/* ---------- scrambles ----------
+   vendor/scrambler.js (built from cubing.js) makes a WCA scramble for any event and works out what the
+   puzzle looks like afterwards. It runs in a worker; fewest-moves scrambles can take many seconds, so
+   they get a worker of their own and never hold up the other events. */
+const ENG = { w: {}, n: 0, cb: new Map(), page: null, bad: false };
+const DEPTH = { '444': 2, '444bf': 2, '333fm': 1 };
+const stock = {}, asked = {};
+let cur = null, wantEv = '', scrTok = 0;
+function engine(which) {
+  if (ENG.w[which]) return ENG.w[which];
+  return ENG.w[which] = new Promise((res, rej) => {
+    let w; try { w = new Worker('vendor/scrambler.js'); } catch (e) { rej(e); return; }
+    const t = setTimeout(() => rej(new Error('slow')), 30000);
+    w.onerror = e => { clearTimeout(t); rej(e); };
     w.onmessage = e => {
-      if (e.data.ready) { if (ok) return; ok = true; clearTimeout(t); scrSrc = 'rs'; gen = { pending: 0, ask() { w.postMessage(1); } }; want(); return; }
-      gotScr(e.data);
+      const d = e.data;
+      if (d.ready) { clearTimeout(t); res(q => w.postMessage(q)); return; }
+      if (d.fail) { clearTimeout(t); rej(new Error(d.fail)); return; }
+      const c = ENG.cb.get(d.id); ENG.cb.delete(d.id); if (c) d.err ? c[1](new Error(d.err)) : c[0](d);
     };
-    w.onerror = () => { clearTimeout(t); fallback(); };
-  } catch { fallback(); }
+  });
+}
+// no worker here (the page opened from disk, for example): run the same file inside the page
+function inPage(q) {
+  ENG.page = ENG.page || new Promise((res, rej) => { const el = document.createElement('script'); el.src = 'vendor/scrambler.js'; el.onload = () => res(self.CTScrambler); el.onerror = rej; document.head.appendChild(el); });
+  return ENG.page.then(c => c.run(q));
+}
+async function ask(ev, s) {
+  const q = { id: ++ENG.n, ev }; if (s != null) q.s = s;
+  let post; try { post = await engine(ev === '333fm' && s == null ? 'slow' : 'main'); } catch { return inPage(q); }
+  return new Promise((res, rej) => { ENG.cb.set(q.id, [res, rej]); post(q); });
+}
+const BIG = { '222': [2, 11], '333': [3, 25], '333oh': [3, 25], '333bf': [3, 25], '333fm': [3, 25], '444': [4, 45], '444bf': [4, 45], '555': [5, 60], '555bf': [5, 60], '666': [6, 80], '777': [7, 100] };
+function randomMoves(ev) {          // last resort if the scramble engine can't load at all
+  const b = BIG[ev]; if (!b) return { s: '', pic: null, ev, none: true };
+  const F = 'URFDLB', M = ['', "'", '2'], out = [], used = new Set(); let axis = -1;
+  while (out.length < b[1]) {
+    const f = Math.floor(Math.random() * (b[0] === 2 ? 3 : 6)), d = 1 + Math.floor(Math.random() * Math.floor(b[0] / 2)), id = f + '.' + d;
+    if (f % 3 === axis ? used.has(id) : (axis = f % 3, used.clear(), false)) continue; used.add(id);
+    out.push((d > 2 ? d : '') + F[f] + (d > 1 ? 'w' : '') + M[Math.floor(Math.random() * 3)]);
+  }
+  return { s: out.join(' '), pic: null, ev, rm: true };
+}
+const make = ev => ask(ev).then(d => ({ s: d.s, pic: d.pic, ev }), () => { ENG.bad = true; return randomMoves(ev); });
+function refill(ev) {
+  const have = stock[ev] = stock[ev] || []; asked[ev] = asked[ev] || 0;
+  while (have.length + asked[ev] < (DEPTH[ev] || 3)) { asked[ev]++; make(ev).then(x => { asked[ev]--; const w = waiting.findIndex(q => q[0] === ev); if (w >= 0) waiting.splice(w, 1)[0][1](x); else have.push(x); if (waiting.some(q => q[0] === ev)) refill(ev); }); }
+}
+const waiting = [];
+function nextScr(ev) {
+  const have = stock[ev] || [];
+  const p = have.length ? Promise.resolve(have.shift()) : new Promise(r => waiting.push([ev, r]));
+  refill(ev); return p;
 }
 async function newScramble() {
-  const x = await nextScr();
-  cur = x; showScr();
+  const ev = wantEv = C.on ? C.ev : S.set.ev, tok = ++scrTok, mb = kind(ev) === 'mb';
+  if (cur && cur.ev !== ev) { cur = null; showScr(); }
+  let x;
+  if (mb) {                          // one blindfolded scramble per cube
+    const l = await Promise.all(Array.from({ length: mbCount() }, () => nextScr('333bf')));
+    x = { ev, list: l, s: l.map((q, k) => (k + 1) + ') ' + q.s).join('\n'), pic: null };
+  } else x = await nextScr(ev);
+  if (tok !== scrTok) { if (mb) (stock['333bf'] = stock['333bf'] || []).push(...x.list); else (stock[ev] = stock[ev] || []).push(x); return; }
+  cur = x; showScr(); fmReset();
 }
+const mbCount = () => Math.max(2, Math.min(60, Math.round(Number(S.set.mb)) || 3));
 function showScr() {
-  const el = $('scr');
-  if (!cur) { el.className = 'wait'; el.textContent = 'Preparing random-state scrambles…'; return; }
-  el.className = ''; el.textContent = cur.s;
-  el.title = scrSrc === 'rm' ? 'Random-move scramble (the scramble engine could not load)' : 'Random-state scramble';
-  drawNet(cur.f);
+  const el = $('scr'), ev = C.on ? C.ev : S.set.ev;
+  $('mbCtl').hidden = kind(ev) !== 'mb' || (C.on && C.phase !== 'intro');
+  if (C.on && !['scr', 'ready', 'sign'].includes(C.phase)) return;      // between attempts renderComp owns the band
+  if (!cur) { el.className = 'wait'; el.textContent = ev === '333fm' ? 'Finding a fewest-moves scramble. This one can take a few seconds…' : 'Preparing your ' + EVS[ev].n + ' scramble…'; el.title = ''; drawNet(null); return; }
+  if (cur.none) { el.className = 'wait'; el.textContent = 'The scramble engine couldn’t load, so there are no ' + EVS[ev].n + ' scrambles right now. Reload to try again.'; drawNet(null); return; }
+  const n = cur.s.split(/\s+/).length;
+  if (cur.list) { el.className = ''; el.innerHTML = '<span class="mbl">' + cur.list.map((q, k) => '<li><span>' + (k + 1) + '</span><svg ' + picSvg(q.pic, true) + '</svg><span>' + esc(q.s) + '</span></li>').join('') + '</span>'; }
+  else { el.className = cur.ev === 'minx' ? 'lines' : n > 45 ? 'long' : ''; el.textContent = cur.s; }
+  el.title = cur.rm ? 'Random-move scramble (the scramble engine could not load)' : ['555', '666', '777', '555bf', 'minx'].includes(cur.ev) ? 'Random moves, as the WCA uses for this event' : 'Random-state scramble';
+  drawNet(cur.pic, cur.ev);
 }
 const COL = { U: '#ffffff', R: '#e0262f', F: '#00a651', D: '#ffd500', L: '#ff7a00', B: '#1a55e0' };
-const OFF = { U: [3, 0], R: [6, 3], F: [3, 3], D: [3, 6], L: [0, 3], B: [9, 3] };
-function drawNet(f) {
-  const svg = $('net');
-  if (!f) { svg.innerHTML = ''; svg.style.visibility = 'hidden'; return; }
-  svg.style.visibility = '';
-  let h = '';
-  'URFDLB'.split('').forEach((face, fi) => {
-    const [ox, oy] = OFF[face];
-    for (let k = 0; k < 9; k++) {
-      const c = f[fi * 9 + k];
-      h += '<rect x="' + (ox + k % 3 + .06) + '" y="' + (oy + Math.floor(k / 3) + .06) + '" width=".88" height=".88" rx=".14" fill="' + (COL[c] || '#888') + '" stroke="#111113" stroke-width=".07"/>';
+const OFF = { U: [1, 0], R: [2, 1], F: [1, 1], D: [1, 2], L: [0, 1], B: [3, 1] };
+// the inside of an <svg>: ' viewBox="...">shapes'. Every value is checked, since it goes in as markup
+function picSvg(p) {
+  const num = v => Number(v) || 0;
+  if (!p) return '>';
+  if (p.n) {
+    const n = p.n, g = n * .06; let h = '';
+    'URFDLB'.split('').forEach((face, fi) => {
+      const ox = OFF[face][0] * (n + g), oy = OFF[face][1] * (n + g);
+      for (let k = 0; k < n * n; k++) h += '<rect x="' + (ox + k % n + .05).toFixed(2) + '" y="' + (oy + Math.floor(k / n) + .05).toFixed(2) + '" width=".9" height=".9" rx=".13" fill="' + (COL[p.f[fi * n * n + k]] || '#888') + '" stroke="#111113" stroke-width=".07"/>';
+    });
+    return ' viewBox="-.1 -.1 ' + (4 * n + 3 * g + .2) + ' ' + (3 * n + 2 * g + .2) + '">' + h;
+  }
+  if (p.clock) {
+    let h = '';
+    for (let side = 0; side < 2; side++) {
+      const x0 = side * 112, dark = !side;
+      h += '<rect x="' + x0 + '" y="0" width="104" height="104" rx="26" fill="' + (dark ? '#1b2a4a' : '#dfe7f2') + '" stroke="#111113"/>';
+      for (let k = 0; k < 9; k++) {
+        const x = x0 + 20 + (k % 3) * 32, y = 20 + Math.floor(k / 3) * 32, a = num(p.clock[side * 9 + k]) * 30;
+        h += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + (dark ? '#f7f9fc' : '#1b2a4a') + '"/><circle cx="' + x + '" cy="' + (y - 11.4) + '" r="1.5" fill="#e0262f"/><path transform="rotate(' + a + ' ' + x + ' ' + y + ')" d="M' + (x - 2.6) + ' ' + y + 'L' + x + ' ' + (y - 10.5) + 'L' + (x + 2.6) + ' ' + y + 'A2.6 2.6 0 0 1 ' + (x - 2.6) + ' ' + y + 'z" fill="' + (dark ? '#1b2a4a' : '#ffd500') + '"/>';
+      }
     }
-  });
-  svg.innerHTML = h;
+    return ' viewBox="-1 -1 218 106">' + h;
+  }
+  if (p.p) return ' viewBox="' + p.box.map(num).join(' ') + '" style="overflow:visible">' + p.p.map(([c, v]) => /^#[0-9a-f]{6}$/i.test(c) && /^[-\d., ]+$/.test(v) ? '<polygon points="' + v + '" fill="' + c + '" stroke="#111113" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' : '').join('');
+  return '>';
 }
+function putPic(svg, p) {
+  const s = picSvg(p), i = s.indexOf('>'), vb = /viewBox="([^"]+)"/.exec(s);
+  if (vb) svg.setAttribute('viewBox', vb[1]); svg.style.overflow = 'visible'; svg.innerHTML = s.slice(i + 1);
+}
+let shown = null;
+function drawNet(p, ev) {
+  shown = p ? { p, ev } : null;
+  $('netBtn').style.visibility = p ? '' : 'hidden'; $('netBtn').hidden = kind(C.on ? C.ev : S.set.ev) === 'mb';
+  $('net').classList.toggle('wide', !!p && !(p.n < 5)); $('net').innerHTML = '';
+  if (p) putPic($('net'), p);
+}
+$('netBtn').addEventListener('click', () => {
+  if (!shown) return; const e = EVS[shown.ev];
+  $('ndTitle').textContent = e.n + ' after the scramble'; putPic($('bigNet'), shown.p);
+  $('ndHold').textContent = 'How to hold it while you scramble: ' + (e.hold || 'white on top, green facing you.').replace(/^./, c => c.toLowerCase());
+  $('netD').showModal();
+});
 
 /* ---------- timer ---------- */
 let st = 'idle', hold = false, ready = false, holdT = 0, arm = false;
 let t0 = 0, i0 = 0, insPen = 0, raf = 0, beeped = 0;
 const TS = e => (e && e.timeStamp > 0 && Math.abs(performance.now() - e.timeStamp) < 2000) ? e.timeStamp : performance.now();
 const touchy = matchMedia('(pointer: coarse)').matches;
-function paint(cls) { const t = $('time'); t.className = cls || ''; }
+const EVN = () => C.on ? C.ev : S.set.ev;
+const isFM = () => kind(EVN()) === 'fm';
+const inspOn = () => !kind(EVN()) && (C.on || !!S.set.insp);      // blindfolded events and fewest moves have no inspection
+function paint(cls) { const t = $('time'); t.className = (cls || '') + (kind(EVN()) === 'mb' && st !== 'run' ? ' wordy' : ''); }
 function idleText() {
   if (C.on) { renderComp(); return; }
   const last = S.list[S.list.length - 1];
-  $('time').textContent = last ? label(last) : '0.00';
-  if (btLive()) { $('sub').textContent = S.set.insp ? (touchy ? 'Tap to inspect, then use your timer' : 'Press space to inspect, then use your timer') : 'Put your hands on the timer'; return; }
-  $('sub').textContent = S.set.insp ? (touchy ? 'Tap to inspect' : 'Press space to inspect') : (touchy ? 'Touch and hold, release to start' : 'Hold space, release to start');
+  $('time').classList.toggle('wordy', kind(EVN()) === 'mb');
+  $('time').textContent = last ? label(last) : isFM() ? '60:00' : '0.00';
+  if (isFM()) { if (!FM.on) $('sub').textContent = last ? (out(last) ? 'Your last attempt' : 'moves') : 'Find the shortest solution you can'; else fmTick(); return; }
+  if (btLive()) { $('sub').textContent = inspOn() ? (touchy ? 'Tap to inspect, then use your timer' : 'Press space to inspect, then use your timer') : 'Put your hands on the timer'; return; }
+  $('sub').textContent = inspOn() ? (touchy ? 'Tap to inspect' : 'Press space to inspect') : (touchy ? 'Touch and hold, release to start' : 'Hold space, release to start');
 }
 function setLive(on) { document.body.classList.toggle('live', on); }
 function down(ts) {
   audio();
   if (st === 'run' || arm) return;
+  if (isFM()) { if (!C.on && !FM.on) fmStart(); return; }
   if (hold && !(btLive() && st === 'idle')) return;   // hands already on the Bluetooth timer: Space may still start inspection
   if (st === 'idle' && C.on && C.phase !== 'ready') return;
-  if (st === 'idle' && (C.on || S.set.insp)) { arm = true; return; }
+  if (st === 'idle' && inspOn()) { arm = true; return; }
   if (btLive()) return;   // the Bluetooth timer starts the solve, not the keyboard
   hold = true; ready = false; paint('hold');
   $('pb').hidden = true; $('time').classList.remove('pb');
@@ -984,6 +1177,9 @@ function start(ts) {
 function tickRun() {
   if (st !== 'run') return;
   const ms = performance.now() - t0, m = S.set.show;
+  if (kind(EVN()) === 'mb' && ms >= mbLimit()) { stop(t0 + mbLimit()); toast('Time limit reached'); return; }
+  const lim_ = C.on && RND() ? RND().lim : 0;
+  if (lim_ && ms >= lim_) { insPen = -1; stop(t0 + lim_); toast('Time limit reached: DNF'); return; }      // Regulation A1a4
   $('time').textContent = m === 'full' ? fmt(ms) : m === 'sec' ? String(Math.floor(ms / 1000)) : 'Solving';
   raf = requestAnimationFrame(tickRun);
 }
@@ -991,12 +1187,84 @@ function cancelRun() { st = 'idle'; insPen = 0; cancelAnimationFrame(raf); setLi
 function stop(ts, exact) {
   const t = exact != null ? exact : Math.max(0, Math.floor(ts - t0));
   st = 'idle'; cancelAnimationFrame(raf); setLive(false); paint('');
-  if (C.on) { compStop(t, insPen); insPen = 0; return; }
-  addSolve(t, insPen);
-  insPen = 0;
+  const p = insPen; insPen = 0;
+  if (kind(EVN()) === 'mb') { mbAsk(t); return; }
+  result(t, p);
+}
+// every finished attempt ends here: onto the scorecard in a competition, into the session otherwise
+function result(t, p, o) {
+  if (C.on) { const l_ = RND() && RND().lim; if (l_ && t >= l_) p = -1; compStop(t, p, o); return; }
+  addSolve(t, p, o);
   cur = null; newScramble();
   if (!cur) showScr();
 }
+
+/* ---------- multi-blind: scored by cubes solved and missed ---------- */
+const mbLimit = () => Math.min(6, (cur && cur.list ? cur.list.length : mbCount())) * 600000;   // 10 minutes a cube, 60 at most
+let mbT = 0;
+function mbAsk(t) {
+  mbT = t; const n = cur && cur.list ? cur.list.length : mbCount();
+  $('mbS').innerHTML = Array.from({ length: n + 1 }, (_, k) => '<option value="' + (n - k) + '">' + (n - k) + ' of ' + n + '</option>').join('');
+  $('mbTime').textContent = 'Time ' + fmt(Math.floor(t / 1000) * 1000).replace(/\.00$/, '') + '. Check your cubes, then enter the result.';
+  $('mbNo').hidden = C.on; mbShow(); $('mbD').showModal();
+}
+function mbShow() { const n = $('mbS').options.length - 1, s = Number($('mbS').value); $('mbRes').textContent = mbOut(s, n) ? (s === 1 ? 'DNF: at least two cubes have to be solved.' : 'DNF: more cubes missed than solved.') : (2 * s - n) + (2 * s - n === 1 ? ' point' : ' points') + '.'; }
+$('mbS').addEventListener('change', mbShow);
+$('mbD').addEventListener('cancel', e => e.preventDefault());     // the attempt is over: it needs an answer
+$('mbOk').addEventListener('click', () => { const n = $('mbS').options.length - 1, s = Number($('mbS').value); $('mbD').close(); result(mbT, mbOut(s, n) ? -1 : 0, { m: [s, n] }); });
+$('mbNo').addEventListener('click', () => { $('mbD').close(); idleText(); toast('Attempt discarded'); });
+$('mbN').addEventListener('change', e => { S.set.mb = Number(e.target.value); e.target.blur(); saveSettings(); if (!C.on || C.phase === 'intro') { cur = null; showScr(); if (!C.on) newScramble(); else renderComp(); } });
+
+/* ---------- fewest moves: write a solution, the app checks it and counts the moves ---------- */
+const FM = { on: false, t0: 0, tick: 0, sure: '', five: false, busy: false };
+const FM_MS = 3600000;
+function fmParse(text) {       // WCA E2c: letters, numbers and apostrophes count, anything else is ignored; wrong capitals are read as right ones
+  const s = text.replace(/[’‘`´]/g, "'").replace(/[^A-Za-z0-9']/g, ' ').trim(), out = []; let moves = 0;
+  for (const w of s.split(/\s+/).filter(Boolean)) {
+    const re = /([URFDLB])(w)?(2)?(')?(2)?|([xyz])(2)?(')?(2)?/iy; let i = 0;
+    while (i < w.length) {
+      re.lastIndex = i; const m = re.exec(w); if (!m || (m[3] && m[5]) || (m[7] && m[9])) return { bad: w };
+      i = re.lastIndex;
+      if (m[1]) { moves++; const two = m[3] || m[5]; out.push(m[1].toUpperCase() + (m[2] ? 'w' : '') + (two ? '2' : m[4] ? "'" : '')); }
+      else out.push(m[6].toLowerCase() + (m[7] || m[9] ? '2' : m[8] ? "'" : ''));
+    }
+  }
+  return { moves, all: out.length, s: out.join(' ') };
+}
+function fmSay(text, cls) { $('fmMsg').textContent = text; $('fmMsg').className = cls || ''; }
+function fmReset() { FM.on = false; FM.sure = ''; FM.five = false; FM.busy = false; clearInterval(FM.tick); $('fmSol').value = ''; fmSay(''); if (isFM() && st === 'idle') idleText(); fmShow(); }
+const fmBusy = () => FM.on && isFM() && (toast('Submit or stop your fewest-moves attempt first'), true);
+function fmShow() { $('fm').hidden = !isFM() || (C.on && C.phase !== 'ready'); $('fmGo').hidden = C.on; $('fmGo').textContent = FM.on ? 'Stop attempt' : 'Start 60 minutes'; $('fmSol').disabled = C.on && !FM.on; }
+function fmStart() { if (!cur || !cur.s) { toast('The scramble isn’t ready yet'); return; } FM.on = true; FM.t0 = performance.now(); clearInterval(FM.tick); FM.tick = setInterval(fmTick, 250); fmShow(); fmTick(); $('fmSol').focus(); }
+function fmTick() {
+  if (!FM.on || !isFM()) return;
+  const left = Math.max(0, FM_MS - (performance.now() - FM.t0)), s = Math.ceil(left / 1000);
+  $('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('sub').textContent = left ? 'left to find and write your solution' : 'Time is up: submit what you have';
+  if (left <= 300000 && !FM.five) { FM.five = true; if (C.on) say('judge', 'Five minutes remaining'); else toast('Five minutes remaining'); }
+  if (!left) { clearInterval(FM.tick); if (C.on) { say('judge', 'Stop'); fmSubmit(true); } else tone([880, 880]); }
+}
+async function fmSubmit(force) {
+  if (FM.busy || !cur || !cur.s) return;
+  const r = fmParse($('fmSol').value), key_ = $('fmSol').value;
+  let why = '';
+  if (r.bad) why = '“' + r.bad + '” isn’t a move';
+  else if (!r.moves) why = 'There’s no solution written yet';
+  else if (r.all > 80) why = 'That’s over 80 moves';
+  else {
+    FM.busy = true; const on = cur;
+    try { const d = await ask('333fm', cur.s + ' ' + r.s), f = d.pic.f; if (!/^(.)\1{8}(.)\2{8}(.)\3{8}(.)\4{8}(.)\5{8}(.)\6{8}$/.test(f)) why = 'That doesn’t solve the cube'; }
+    catch { FM.busy = false; fmSay('The app couldn’t check that just now. Try again.', 'bad'); return; }
+    FM.busy = false; if (cur !== on) return;
+  }
+  if (why && !force && FM.sure !== key_) { FM.sure = key_; fmSay(why + '. Fix it, or press Submit again to take a DNF.', 'bad'); return; }
+  const m = why ? (r.moves || 0) : r.moves, c = (r.bad ? key_ : r.s || '').slice(0, 480);
+  FM.on = false; clearInterval(FM.tick);
+  result(m * 1000, why ? -1 : 0, { m: [m], c });
+}
+$('fmGo').addEventListener('click', () => { if (!FM.on) { fmStart(); return; } const k = $('fmSol').value; fmReset(); $('fmSol').value = k; toast('Attempt stopped: the same scramble is still here'); });
+$('fmOk').addEventListener('click', () => fmSubmit());
+$('fmSol').addEventListener('input', () => { const r = fmParse($('fmSol').value); FM.sure = ''; fmSay(r.bad ? '“' + r.bad + '” isn’t a move' : r.moves ? r.moves + (r.moves === 1 ? ' move' : ' moves') : ''); });
 
 /* keyboard */
 const typing = e => e.target && e.target.closest && e.target.closest('input,select,textarea');
@@ -1016,15 +1284,15 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && st === 'insp') { e.preventDefault(); cancelInsp(); return; }
   if (st !== 'idle' || hold || e.ctrlKey || e.metaKey || e.altKey) return;
   if (C.on) {
-    if (C.phase === 'sign' && e.key === '2') setPend(C.pend.p === 2000 ? 0 : 2000);
+    if (C.phase === 'sign' && e.key === '2' && !C.pend.m) setPend(C.pend.p === 2000 ? 0 : 2000);
     else if (C.phase === 'sign' && (e.key === 'd' || e.key === 'D')) setPend(C.pend.p === -1 ? 0 : -1);
     return;
   }
   const last = S.list[S.list.length - 1];
-  if (e.key === '2' && last) setPen(last.i, last.p === 2000 ? 0 : 2000);
+  if (e.key === '2' && last && !last.m) setPen(last.i, last.p === 2000 ? 0 : 2000);
   else if ((e.key === 'd' || e.key === 'D') && last) setPen(last.i, last.p === -1 ? 0 : -1);
   else if ((e.key === 'Delete' || e.key === 'Backspace') && last) delSolve(last.i);
-  else if (e.key === 'n' || e.key === 'N') newScramble();
+  else if ((e.key === 'n' || e.key === 'N') && !fmBusy()) newScramble();
 });
 addEventListener('keyup', e => {
   if (swKey) { const k = swKey; swKey = null; if (k === e.code || e.code === 'Space') { e.preventDefault(); return; } }
@@ -1036,7 +1304,7 @@ addEventListener('blur', () => { swKey = null; if (st !== 'run') cancelHold(); }
 const stage = $('stage');
 document.addEventListener('pointerdown', e => { if (st === 'run' && !btLive()) { e.preventDefault(); e.stopPropagation(); stop(TS(e)); swPtr = true; } }, true);
 stage.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('button,a,select,input')) return;
+  if (e.button > 0 || e.target.closest('button,a,select,input,textarea,label,#fm')) return;
   e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch {}
   pDown = true; down(TS(e));
 });
@@ -1051,22 +1319,28 @@ stage.addEventListener('contextmenu', e => e.preventDefault());
 function renderAll() {
   // sessions
   const counts = {}; for (const s of S.all) counts[s.ss] = (counts[s.ss] || 0) + 1;
-  $('sess').innerHTML = S.set.sessions.map(x => '<option value="' + esc(x.id) + '"' + (x.id === S.set.cur ? ' selected' : '') + '>' + esc(x.name) + ' (' + (counts[x.id] || 0) + ')</option>').join('');
+  const ev = S.set.ev, nc = S.all.filter(s => s.ss === 'comp' && (s.e || '333') === ev).length; counts.comp = nc;
+  $('evSel').innerHTML = evOpts(ev);
+  $('sess').innerHTML = S.set.sessions.filter(x => x.id === 'comp' ? nc || S.set.cur === 'comp' : x.ev === ev).map(x => '<option value="' + esc(x.id) + '"' + (x.id === S.set.cur ? ' selected' : '') + '>' + esc(x.name) + ' (' + (counts[x.id] || 0) + ')</option>').join('');
+  $('sess').hidden = $('sess').options.length < 2;      // one session for this event: nothing to choose
   $('inspT').checked = !!S.set.insp; $('focusT').checked = !!S.set.focus;
   const st_ = S.st, L = S.list;
   // stats
-  const rows = [['Single', st_.last, st_.single, fmt], ['ao5', st_.cur[5], st_.best[5], fmtAvg], ['ao12', st_.cur[12], st_.best[12], fmtAvg], ['ao100', st_.cur[100], st_.best[100], fmtAvg]];
-  $('statB').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[3](r[1]) + '</td><td>' + r[3](r[2]) + '</td></tr>').join('');
+  const A = AVGS(ev), rows = [['Single', st_.last, st_.single, fmtS], ...A.map(N => [AN(N), st_.cur[N], st_.best[N], fmtA])];
+  $('statB').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + esc(r[3](r[1], ev)) + '</td><td>' + esc(r[3](r[2], ev)) + '</td></tr>').join('');
+  $('inspL').hidden = !!kind(ev);
   $('mCount').textContent = st_.ok === st_.n ? String(st_.n) : st_.ok + '/' + st_.n;
-  $('mMean').textContent = fmtAvg(st_.mean);
-  $('qa5').textContent = fmtAvg(st_.cur[5]); $('qa12').textContent = fmtAvg(st_.cur[12]);
+  $('mMean').textContent = fmtA(st_.mean, ev);
+  const two = A.slice(0, 2);
+  $('quick').innerHTML = two.map(N => '<span>' + AN(N) + '<b>' + esc(fmtA(st_.cur[N], ev)) + '</b></span>').join('');
+  $('listH').innerHTML = '<th>#</th><th>' + (kind(ev) === 'fm' ? 'Moves' : kind(ev) === 'mb' ? 'Result' : 'Time') + '</th>' + two.map(N => '<th>' + AN(N) + '</th>').join('');
   // list (newest first)
   const show = Math.min(L.length, S.page * 100);
   let h = '';
   for (let k = L.length - 1; k >= L.length - show; k--) {
-    const s = L[k], a5 = st_.roll[5][k], a12 = st_.roll[12][k];
+    const s = L[k];
     const isBest = eff(s) === st_.single && s.p !== -1;
-    h += '<tr class="r" data-i="' + esc(s.i) + '"><td><span>' + (k + 1) + '</span></td><td' + (s.p ? ' class="p"' : '') + '><span' + (isBest ? ' class="best"' : '') + '>' + esc(label(s)) + '</span></td><td><span' + (a5 != null && a5 === st_.best[5] ? ' class="best"' : '') + '>' + fmtAvg(a5) + '</span></td><td><span' + (a12 != null && a12 === st_.best[12] ? ' class="best"' : '') + '>' + fmtAvg(a12) + '</span></td></tr>';
+    h += '<tr class="r" data-i="' + esc(s.i) + '"><td><span>' + (k + 1) + '</span></td><td' + (s.p ? ' class="p"' : '') + '><span' + (isBest ? ' class="best"' : '') + '>' + esc(label(s)) + '</span></td>' + two.map(N => { const v = st_.roll[N][k]; return '<td><span' + (v != null && v === st_.best[N] ? ' class="best"' : '') + '>' + esc(fmtA(v, ev)) + '</span></td>'; }).join('') + '</tr>';
   }
   $('listB').innerHTML = h;
   $('empty').hidden = L.length > 0;
@@ -1074,7 +1348,10 @@ function renderAll() {
   // timer area
   const last = L[L.length - 1];
   $('pen').hidden = !last;
-  if (last) for (const b of $('pen').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', String(Number(b.dataset.p) === (last.p > 0 ? 2000 : last.p)));
+  if (last) for (const b of $('pen').querySelectorAll('[data-p]')) { if (b.dataset.p === '2000') b.hidden = !!last.m; b.setAttribute('aria-pressed', String(Number(b.dataset.p) === (last.p > 0 ? 2000 : last.p))); }
+  $('mbN').innerHTML = Array.from({ length: 59 }, (_, k) => '<option' + (k + 2 === mbCount() ? ' selected' : '') + '>' + (k + 2) + '</option>').join('');
+  if (!C.on && st === 'idle' && wantEv && wantEv !== ev) newScramble();        // the event changed, here or on another device
+  fmShow();
   if (st === 'idle' && !hold && !arm) idleText();
   if (solveOpen) fillSolve();
   renderComp();
@@ -1083,7 +1360,22 @@ function renderAll() {
 /* ---------- controls ---------- */
 const blurAfter = el => el.addEventListener('click', () => setTimeout(() => el.blur && el.blur(), 0));
 document.querySelectorAll('button').forEach(blurAfter);
-$('sess').addEventListener('change', e => { S.set.cur = e.target.value; S.page = 1; e.target.blur(); $('pb').hidden = true; rebuild(); renderAll(); saveSettings(); });
+function useSession(id) {
+  if (fmBusy()) { renderAll(); return; }
+  S.set.cur = id; S.page = 1; $('pb').hidden = true; rebuild();
+  S.set.last = { ...(S.set.last || {}), [S.set.ev]: id };
+  renderAll(); saveSettings();
+}
+function useEvent(ev) {       // opens the session you last used for that event, or starts one
+  if (st !== 'idle') return;
+  if (fmBusy()) { renderAll(); return; }
+  const of = S.set.sessions.filter(x => x.id !== 'comp' && x.ev === ev), was = (S.set.last || {})[ev];
+  let x = of.find(y => y.id === was) || of[0];
+  if (!x) { x = { id: 's' + rid(), name: EVS[ev].n, ev }; S.set.sessions.push(x); }
+  useSession(x.id);
+}
+$('evSel').addEventListener('change', e => { e.target.blur(); useEvent(e.target.value); });
+$('sess').addEventListener('change', e => { e.target.blur(); useSession(e.target.value); });
 $('inspT').addEventListener('change', e => { S.set.insp = e.target.checked; e.target.blur(); saveSettings(); renderAll(); });
 $('focusT').addEventListener('change', e => { S.set.focus = e.target.checked; e.target.blur(); if (S.set.focus) { $('pb').hidden = true; $('time').classList.remove('pb'); } saveSettings(); });
 $('pen').addEventListener('click', e => {
@@ -1091,7 +1383,7 @@ $('pen').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'delLast') delSolve(last.i); else setPen(last.i, Number(b.dataset.p));
 });
-$('nextS').addEventListener('click', () => newScramble());
+$('nextS').addEventListener('click', () => { if (!fmBusy()) newScramble(); });
 $('copyS').addEventListener('click', () => { if (cur) navigator.clipboard.writeText(cur.s).then(() => toast('Scramble copied'), () => toast('Copy was blocked here')); });
 $('more').addEventListener('click', () => { S.page++; renderAll(); });
 
@@ -1102,7 +1394,8 @@ function fillSolve() {
   const k = S.list.indexOf(s);
   $('sdWhen').textContent = 'Solve ' + (k + 1) + ' · ' + new Date(s.d).toLocaleString();
   $('sdTime').textContent = label(s);
-  $('sdScr').textContent = s.s || 'No scramble recorded';
+  $('sdScr').textContent = (s.s || 'No scramble recorded') + (s.m && s.m.length === 1 && s.c ? '\n\nSolution: ' + s.c : '');
+  $('sdPen').querySelector('[data-p="2000"]').hidden = !!s.m;
   for (const b of $('sdPen').querySelectorAll('[data-p]')) b.classList.toggle('pri', Number(b.dataset.p) === (s.p > 0 ? 2000 : s.p));
 }
 $('listB').addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (!r) return; solveOpen = r.dataset.i; fillSolve(); $('solveD').showModal(); });
@@ -1124,17 +1417,26 @@ $('beepT').addEventListener('change', e => { S.set.beep = e.target.checked; save
 /* sessions */
 function renderSessD() {
   const counts = {}; for (const s of S.all) counts[s.ss] = (counts[s.ss] || 0) + 1;
-  $('sList').innerHTML = S.set.sessions.map(x => '<button type="button" data-id="' + esc(x.id) + '" aria-current="' + (x.id === S.set.cur) + '"><span>' + esc(x.name) + '</span><small>' + (counts[x.id] || 0) + ' solves</small></button>').join('');
-  $('renName').value = (S.set.sessions.find(x => x.id === S.set.cur) || {}).name || '';
+  const row = x => '<button type="button" data-id="' + esc(x.id) + '" aria-current="' + (x.id === S.set.cur) + '"><span>' + esc(x.name) + '</span><small>' + (counts[x.id] || 0) + ' solves</small></button>';
+  $('sList').innerHTML = EV_ORDER.map(e => { const l = S.set.sessions.filter(x => x.id !== 'comp' && x.ev === e && (counts[x.id] || x.id === S.set.cur || x.name !== EVS[e].n)); return l.length ? '<p class="grp">' + EVS[e].n + '</p>' + l.map(row).join('') : ''; }).join('') + S.set.sessions.filter(x => x.id === 'comp').map(x => '<p class="grp">All events</p>' + row(x)).join('');
+  const on = S.set.sessions.find(x => x.id === S.set.cur) || {};
+  $('renName').value = on.name || '';
+  $('newEv').innerHTML = evOpts(S.set.ev); $('sessEv').innerHTML = evOpts(S.set.ev);
+  $('sessEv').disabled = on.id === 'comp';
   $('delSess').textContent = 'Delete current session'; delArm = false;
 }
 let delArm = false;
 $('sessBtn').addEventListener('click', () => { renderSessD(); $('sessD').showModal(); });
-$('sList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; S.set.cur = b.dataset.id; S.page = 1; rebuild(); renderAll(); renderSessD(); saveSettings(); });
+$('sList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; useSession(b.dataset.id); renderSessD(); });
 $('addSess').addEventListener('click', () => {
   const n = $('newName').value.trim(); if (!n) { $('newName').focus(); return; }
-  const id = 's' + rid(); S.set.sessions.push({ id, name: n.slice(0, 40) }); S.set.cur = id; $('newName').value = '';
-  rebuild(); renderAll(); renderSessD(); saveSettings();
+  const id = 's' + rid(); S.set.sessions.push({ id, name: n.slice(0, 40), ev: $('newEv').value }); $('newName').value = '';
+  useSession(id); renderSessD();
+});
+$('sessEv').addEventListener('change', e => {
+  const x = S.set.sessions.find(x => x.id === S.set.cur), to = e.target.value, odd = v => kind(v) === 'fm' || kind(v) === 'mb'; if (!x || x.id === 'comp') return;
+  if (S.list.length && (odd(to) || odd(x.ev))) { toast('Solves in this session can’t change to that kind of result'); renderSessD(); return; }
+  x.ev = to; useSession(x.id); renderSessD();
 });
 $('renSess').addEventListener('click', () => {
   const n = $('renName').value.trim(); const x = S.set.sessions.find(x => x.id === S.set.cur); if (!n || !x) return;
@@ -1146,8 +1448,8 @@ $('delSess').addEventListener('click', () => {
   if (!delArm && n) { delArm = true; $('delSess').textContent = 'Delete “' + x.name + '” and its ' + n + ' solves? Click again'; return; }
   for (const [cid, c] of Object.entries(S.chunks)) { const before = c.solves.length; c.solves = c.solves.filter(s => s.ss !== x.id); if (c.solves.length !== before) mark(cid); }
   S.set.sessions = S.set.sessions.filter(y => y.id !== x.id);
-  if (!S.set.sessions.length) S.set.sessions = [{ id: 's' + rid(), name: '3x3' }];
-  S.set.cur = S.set.sessions[0].id;
+  if (!S.set.sessions.some(y => y.id !== 'comp')) S.set.sessions.unshift({ id: 's' + rid(), name: '3x3', ev: '333' });
+  S.set.cur = (S.set.sessions.find(y => y.ev === S.set.ev && y.id !== 'comp') || S.set.sessions.find(y => y.id !== 'comp')).id;
   rebuild(); renderAll(); renderSessD(); saveSettings(); toast('Session deleted');
 });
 
@@ -1155,21 +1457,25 @@ $('delSess').addEventListener('click', () => {
 let pending = null;
 function parseImport(text) {
   const o = JSON.parse(text);
-  let names = {};
-  try { const p = o.properties || {}; const sd = typeof p.sessionData === 'string' ? JSON.parse(p.sessionData) : (p.sessionData || {}); for (const k in sd) if (sd[k] && sd[k].name != null) names[k] = String(sd[k].name); } catch {}
+  let names = {}, evs = {};
+  try { const p = o.properties || {}; const sd = typeof p.sessionData === 'string' ? JSON.parse(p.sessionData) : (p.sessionData || {}); for (const k in sd) if (sd[k]) { if (sd[k].name != null) names[k] = String(sd[k].name); evs[k] = fromCst(sd[k].opt && sd[k].opt.scrType); } } catch {}
   const out = [];
   for (const k of Object.keys(o)) {
     const m = /^session(\d+)$/.exec(k); if (!m) continue;
     let arr = o[k]; if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch { continue; } }
     if (!Array.isArray(arr) || !arr.length) continue;
-    const solves = [];
+    const solves = [], ev = evs[m[1]] || guessEv(names[m[1]]);
     for (const r of arr) {
       if (!Array.isArray(r) || !Array.isArray(r[0])) continue;
       const pen = Number(r[0][0]), t = Number(r[0][1]);
       if (!isFinite(t) || t < 0) continue;
       solves.push({ t: Math.round(t), p: pen === -1 ? -1 : Math.max(0, pen || 0), s: String(r[1] || ''), c: r[2] ? String(r[2]).slice(0, 500) : undefined, d: Number(r[3]) > 0 ? Number(r[3]) * 1000 : 0 });
+      const o_ = solves[solves.length - 1], mb = /(\d+)\s*\/\s*(\d+)/.exec(o_.c || '');
+      if (kind(ev) === 'fm') o_.m = [Math.round(t / 1000)];
+      else if (kind(ev) === 'mb') o_.m = mb && Number(mb[1]) <= Number(mb[2]) ? [Number(mb[1]), Number(mb[2])] : [0, 0];
+      if (kind(ev) === 'mb' && mbOut(...o_.m)) o_.p = -1;
     }
-    if (solves.length) out.push({ name: names[m[1]] || ('Session ' + m[1]), solves, n: Number(m[1]) });
+    if (solves.length) out.push({ name: names[m[1]] || ('Session ' + m[1]), solves, ev, n: Number(m[1]) });
   }
   return out.sort((a, b) => a.n - b.n);
 }
@@ -1180,7 +1486,7 @@ $('impF').addEventListener('change', async e => {
     pending = parseImport(await f.text());
     if (!pending.length) throw 0;
     const total = pending.reduce((a, x) => a + x.solves.length, 0);
-    info.innerHTML = '<p>' + esc(total.toLocaleString()) + ' solves in ' + pending.length + ' session' + (pending.length > 1 ? 's' : '') + ': ' + pending.map(x => esc(x.name) + ' (' + x.solves.length + ')').join(', ') + '</p><div class="row" style="margin-top:10px"><button type="button" class="pri" id="impGo">Import</button></div>';
+    info.innerHTML = '<p>' + esc(total.toLocaleString()) + ' solves in ' + pending.length + ' session' + (pending.length > 1 ? 's' : '') + ': ' + pending.map(x => esc(x.name) + ' (' + EVS[x.ev].n + ', ' + x.solves.length + ')').join(', ') + '</p><div class="row" style="margin-top:10px"><button type="button" class="pri" id="impGo">Import</button></div>';
     $('impGo').onclick = doImport;
   } catch { pending = null; info.innerHTML = '<p>That file isn’t a csTimer export. In csTimer: Export → Export to file.</p>'; }
 });
@@ -1193,15 +1499,15 @@ async function doImport() {
   const touched = [];
   let firstId = null;
   for (const sess of pending) {
-    let x = S.set.sessions.find(y => y.name === sess.name.slice(0, 40));
-    if (!x) { x = { id: 's' + rid(), name: sess.name.slice(0, 40) }; S.set.sessions.push(x); }
+    let x = S.set.sessions.find(y => y.name === sess.name.slice(0, 40) && y.id !== 'comp' && y.ev === sess.ev);
+    if (!x) { x = { id: 's' + rid(), name: sess.name.slice(0, 40), ev: sess.ev }; S.set.sessions.push(x); }
     if (!firstId) firstId = x.id;
     let d0 = Date.now() - sess.solves.length * 1000;
     for (const s of sess.solves) {
       const d = s.d || (d0 += 1000);
       const key_ = d + '|' + s.t + '|' + s.s; if (seen.has(key_)) continue; seen.add(key_);
       if (!cid || S.chunks[cid].solves.length >= 400) { cid = tag + (k++); S.chunks[cid] = { solves: [] }; touched.push(cid); }
-      const o = { i: rid() + added.toString(36), t: s.t, p: s.p, s: s.s, d, ss: x.id }; if (s.c) o.c = s.c;
+      const o = { i: rid() + added.toString(36), t: s.t, p: s.p, s: s.s, d, ss: x.id }; if (s.c) o.c = s.c; if (s.m) o.m = s.m;
       S.chunks[cid].solves.push(o); added++;
     }
   }
@@ -1218,9 +1524,12 @@ async function doImport() {
 /* export (csTimer format) */
 function exportText() {
   const o = {}, sd = {};
-  S.set.sessions.forEach((x, k) => {
-    o['session' + (k + 1)] = S.all.filter(s => s.ss === x.id).map(s => [[s.p === -1 ? -1 : (s.p || 0), s.t], s.s, s.c || '', Math.floor(s.d / 1000)]);
-    sd[k + 1] = { name: x.name, opt: {}, rank: k + 1 };
+  // the Competition session holds every event, and csTimer has one scramble type per session: one for each event
+  const out = S.set.sessions.flatMap(x => x.id !== 'comp' ? [{ name: x.name, ev: x.ev, l: S.all.filter(s => s.ss === x.id) }]
+    : EV_ORDER.map(e => ({ name: x.name + ' ' + EVS[e].n, ev: e, l: S.all.filter(s => s.ss === 'comp' && (s.e || '333') === e) }))).filter(y => y.l.length);
+  out.forEach((x, k) => {
+    o['session' + (k + 1)] = x.l.map(s => [[s.p === -1 ? -1 : (s.p || 0), s.t], s.s, s.m && s.m.length === 2 ? s.m.join('/') : s.c || '', Math.floor(s.d / 1000)]);
+    sd[k + 1] = { name: x.name, opt: EVS[x.ev].cst === '333' ? {} : { scrType: EVS[x.ev].cst }, rank: k + 1 };
   });
   o.properties = { sessionData: JSON.stringify(sd) };
   return JSON.stringify(o);
@@ -1240,30 +1549,122 @@ $('expBtn').addEventListener('click', async () => {
 $('expCopy').addEventListener('click', () => navigator.clipboard.writeText(exportText()).then(() => toast('Export copied: paste it into csTimer’s import box'), () => toast('Copy was blocked here')));
 
 /* ---------- competition simulation ---------- */
-const DEFC = { crowd: 55, ann: true, judge: true, waits: true };
+const DEFC = { crowd: 55, ann: true, judge: true, waits: true, level: 'local' };
 const CO = () => (S.set.comp && typeof S.set.comp === 'object') ? Object.assign(S.set.comp, { ...DEFC, ...S.set.comp }) : (S.set.comp = { ...DEFC });
 const ROUNDS = ['First round', 'Second round', 'Semi-final', 'Final'];
 const JUDGES = ['AK', 'MR', 'JT', 'LS', 'DW', 'EP', 'NB', 'CH', 'RV', 'TO', 'GM', 'SY'];
-const C = { on: false, phase: 'intro', r: null, att: 0, res: [], pend: null, bl: null, blN: '', group: 1, round: '', judge: '', signAt: 0, timers: [], jt: [], inkRow: 0, inkAt: 0, sum: null };
+const C = { on: false, ev: '333', phase: 'intro', r: null, att: 0, res: [], pend: null, bl: null, blN: '', group: 1, round: '', judge: '', signAt: 0, timers: [], jt: [], inkRow: 0, inkAt: 0, sum: null };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-function compRounds() {
-  const m = new Map();
-  for (const s of S.all) if (s.ss === 'comp' && s.r) { if (!m.has(s.r)) m.set(s.r, []); m.get(s.r).push(s); }
+const tries = ev => Number(EVS[ev].fmt[1]), bestOf = ev => EVS[ev].fmt[0] === 'b';
+const fmtName = ev => tries(ev) === 1 ? 'Result' : ({ a: 'Average of ', m: 'Mean of ', b: 'Best of ' })[EVS[ev].fmt[0]] + tries(ev);
+const lo = e => e.reduce((p, q) => q < p ? q : p, Infinity);
+const score = (e, ev) => bestOf(ev) ? lo(e) : avg(e);
+// the other number on the card: the best single, or for best-of rounds the mean or average the WCA also keeps
+const other = (e, ev) => !bestOf(ev) ? lo(e) : tries(ev) >= 3 ? avg(e) : null;
+const otherName = ev => !bestOf(ev) ? 'Best' : tries(ev) === 3 ? 'Mean' : tries(ev) > 3 ? 'Average' : '';
+const mainName = ev => ({ a: 'Average', m: 'Mean', b: tries(ev) === 1 ? 'Result' : 'Best' })[EVS[ev].fmt[0]];
+const things = ev => kind(ev) === 'mb' ? 'cubes' : /^\d/.test(ev) ? 'cube' : 'puzzle';
+function compRounds(ev = C.ev) {
+  const m = new Map(), N = tries(ev);
+  for (const s of S.all) if (s.ss === 'comp' && s.r && (s.e || '333') === ev) { if (!m.has(s.r)) m.set(s.r, []); m.get(s.r).push(s); }
   return [...m.entries()].map(([r, a]) => {
     a.sort((x, y) => (x.a || 0) - (y.a || 0));
-    const e = a.map(eff);
-    return { r, d: a[0].d, sol: a, avg: a.length >= 5 ? avg(e.slice(0, 5)) : null, best: e.reduce((p, q) => q < p ? q : p, Infinity), bl: a[0].bl };
+    const e = a.map(eff).slice(0, N), done = e.length === N;
+    return { r, d: a[0].d, sol: a, avg: done ? score(e, ev) : a[0].pl ? Infinity : null, best: done ? other(e, ev) : null, bl: a[0].bl, rn: a[0].rn, pl: a[0].pl };
   }).sort((x, y) => y.d - x.d);
 }
-function nameRound() {
-  const today = new Date().toDateString();
-  const n = compRounds().filter(x => new Date(x.d).toDateString() === today && x.avg != null).length;
-  C.round = ROUNDS[n % ROUNDS.length]; C.group = 1 + Math.floor(Math.random() * 8);
+/* A competition is a field of simulated competitors and a set of rounds, laid out the way a WCA
+   competition of that size would be (Regulations 9m and 9p): at most 4 rounds, at least a quarter of
+   competitors out between rounds, cutoffs and time limits announced before the round starts.
+   Each competitor has an ability (their usual average) and solves with some spread around it. */
+// median average at a local competition, spread of abilities, spread of one person's solves, DNF chance, fastest ability, how popular, most rounds
+const FIELD = {
+  '333': [20000, .42, .1, .02, 4500, 1, 4], '222': [7000, .5, .2, .03, 1200, .75, 3], '444': [80000, .42, .08, .03, 20000, .45, 3],
+  '555': [150000, .38, .07, .03, 38000, .3, 2], '666': [280000, .33, .06, .04, 70000, .12, 1], '777': [420000, .33, .06, .04, 105000, .1, 1],
+  '333bf': [140000, .55, .2, .35, 15000, .2, 2], '333fm': [36000, .15, .1, .08, 22000, .12, 1], '333oh': [38000, .45, .1, .02, 8500, .45, 3],
+  clock: [15000, .45, .15, .06, 2800, .25, 2], minx: [125000, .4, .07, .03, 26000, .22, 2], pyram: [9000, .5, .22, .03, 1700, .6, 3],
+  skewb: [10000, .5, .22, .03, 2000, .55, 3], sq1: [35000, .5, .15, .04, 5200, .25, 2], '444bf': [600000, .45, .2, .5, 65000, .05, 1],
+  '555bf': [1200000, .4, .2, .55, 140000, .04, 1], '333mbf': [3, .5, 0, .1, 2, .08, 1]
+};
+const LEVELS = {
+  local: { name: 'Local competition', comp: 'Practice Open', n: 48, k: 1, sp: 1 },
+  regional: { name: 'Regional championship', comp: 'Regional Championship', n: 110, k: .8, sp: .9 },
+  nationals: { name: 'National championship', comp: 'National Championship', n: 220, k: .66, sp: .8 },
+  worlds: { name: 'World championship', comp: 'World Championship', n: 420, k: .5, sp: .7 }
+};
+const FIRST = ['Maya', 'Leo', 'Aiko', 'Mateo', 'Sofia', 'Noah', 'Priya', 'Lucas', 'Zara', 'Ethan', 'Mei', 'Omar', 'Elena', 'Kai', 'Nora', 'Ivan', 'Amara', 'Jonas', 'Lina', 'Rafael', 'Hana', 'Felix', 'Ines', 'Arjun', 'Chloe', 'Tomás', 'Yuki', 'Sam', 'Ada', 'Max', 'Leila', 'Ben', 'Freya', 'Diego', 'Anya', 'Kofi', 'Julia', 'Minh', 'Clara', 'Oscar', 'Sara', 'Ravi', 'Emma', 'Jae', 'Lucia', 'Erik', 'Nadia', 'Theo', 'Ayla', 'Hugo', 'Isla', 'Dev', 'Rosa', 'Finn', 'Mira', 'Pablo', 'Talia', 'Ilya', 'Vera', 'Kenji'];
+const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+const nice = (ms, up) => { const s = ms < 60000 ? 5000 : ms < 600000 ? 15000 : 60000; return (up ? Math.ceil(ms / s) : Math.round(ms / s)) * s || s; };
+const LIMIT = ev => kind(ev) === 'fm' || kind(ev) === 'mb' ? 0 : ({ '333': 600000, '222': 120000, '333oh': 300000, pyram: 120000, skewb: 120000, clock: 120000, sq1: 300000, '444': 300000, '555': 420000, '666': 600000, '777': 900000, minx: 600000, '333bf': 600000, '444bf': 3600000, '555bf': 3600000 })[ev] || 600000;
+function plan(ev, level) {
+  const F_ = FIELD[ev], L = LEVELS[level] || LEVELS.local, R = [];
+  const n = Math.max(5, Math.round(L.n * F_[5] * (.85 + Math.random() * .3)));
+  let rounds = n <= 7 ? 1 : n <= 15 ? 2 : n <= 99 ? 3 : 4; rounds = Math.min(rounds, F_[6]);
+  const names = rounds === 1 ? ['Final'] : rounds === 2 ? ['First round', 'Final'] : rounds === 3 ? ['First round', 'Second round', 'Final'] : ['First round', 'Second round', 'Semi-final', 'Final'];
+  const tgt = [100, 16, 8].slice(4 - rounds);
+  let size = n;
+  for (let k = 0; k < rounds; k++) {
+    const next = k < rounds - 1 ? Math.max(2, Math.min(Math.floor(size * .75), tgt[k])) : 0;   // Regulation 9p1: at least 25% go out
+    R.push({ name: names[k], n: size, adv: next }); size = next;
+  }
+  const field = [], fm = kind(ev) === 'fm', k = fm ? Math.pow(L.k, .35) : L.k;
+  for (let i = 0; i < n - 1; i++) {
+    const mu = kind(ev) === 'mb' ? Math.max(2, F_[0] / L.k * Math.exp(F_[1] * L.sp * gauss())) : Math.max(F_[4], F_[0] * k * Math.exp(F_[1] * L.sp * gauss()));
+    field.push({ nm: pick(FIRST) + ' ' + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + '.', mu: fm ? Math.round(mu / 1000) * 1000 : Math.round(mu) });
+  }
+  // a cutoff in the first round for the slower events, set so roughly two thirds of the field make it (Regulation 9g)
+  const sorted = field.map(x => x.mu).sort((a, b) => a - b), q = p => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+  const cutN = EVS[ev].fmt === 'a5' && F_[0] * k >= 25000 ? 2 : EVS[ev].fmt === 'm3' && !fm ? 1 : 0;
+  if (cutN && rounds > 0) R[0].cut = { n: cutN, t: nice(q(.66) * 1.02, true) };
+  const lim = LIMIT(ev); R.forEach(r => r.lim = lim);
+  return { id: 'm' + rid(), ev, level, d: Date.now(), field, rounds: R, ri: 0, ins: field.map((_, i) => i), ranks: [], done: false };
 }
+// one simulated competitor's round: their attempts, cut short if they miss the cutoff
+function simRound(p, ev, r) {
+  const F_ = FIELD[ev], N = tries(ev), a = [];
+  if (kind(ev) === 'mb') {
+    const n = Math.max(2, Math.round(p.mu * 1.3 + Math.random() * 2)), s = Array.from({ length: n }, () => Math.random() < .72 + Math.min(.2, p.mu / 60)).filter(Boolean).length;
+    const tm = Math.min(Math.min(6, n) * 600000, n * (300000 + Math.random() * 300000));
+    return { v: [mbOut(s, n) ? Infinity : mbEnc([s, n], tm)] };
+  }
+  for (let i = 0; i < N; i++) {
+    let v = p.mu * Math.exp(F_[2] * gauss());
+    if (kind(ev) === 'fm') v = Math.max(16, Math.round(v / 1000)) * 1000; else v = Math.floor(v / 10) * 10;
+    if (Math.random() < F_[3] || (r.lim && v >= r.lim)) v = Infinity; else if (!kind(ev) && Math.random() < .03) v += 2000;
+    a.push(v);
+    if (r.cut && i === r.cut.n - 1 && !a.some(x => x < r.cut.t)) break;
+  }
+  return { v: a };
+}
+function rankOf(v, ev, r) {     // what a round's attempts score: cut off, the format's result, the best single
+  const made = !r.cut || v.length === tries(ev);
+  return { made, sc: made ? score(v, ev) : Infinity, best: lo(v) };
+}
+const cmpRes = (a, b) => (a.made === b.made ? 0 : a.made ? -1 : 1) || cmp(a.sc, b.sc) || cmp(a.best, b.best);
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const saveMeet = () => LS.set('ct.meet', C.meet && !C.meet.done ? C.meet : null);
+function seedOf(ev) {          // your psych-sheet entry: your practice average (or best single, for best-of events)
+  const of = S.set.sessions.filter(x => x.id !== 'comp' && x.ev === ev), ps_ = of.find(x => x.id === S.set.cur) || of.find(x => x.id === (S.set.last || {})[ev]) || of[0];
+  const ps = stats(ps_ ? S.all.filter(s => s.ss === ps_.id) : [], ev);
+  if (bestOf(ev)) return ps.single != null && ps.single !== Infinity && kind(ev) !== 'mb' ? { v: ps.single, n: 'practice best' } : null;
+  const N = [12, 5, 3].find(n => ps.cur[n] != null && ps.cur[n] !== Infinity);
+  return N ? { v: Math.round(ps.cur[N]), n: 'practice ' + AN(N) } : null;
+}
+function nameRound() {
+  if (!C.meet || C.meet.ev !== C.ev || C.meet.done) C.meet = plan(C.ev, CO().level || 'local');
+  C.round = C.meet.rounds[C.meet.ri].name; C.group = 1 + Math.floor(Math.random() * Math.max(1, Math.min(8, Math.ceil(C.meet.rounds[C.meet.ri].n / 16))));
+}
+const RND = () => C.meet && C.meet.rounds[C.meet.ri];
+const RND_prev = () => { const M = C.meet; if (!M) return ''; const r = M.rounds[M.done ? M.ri : M.ri - 1]; return r ? r.adv : ''; };
 function enterComp() {
-  audio();
-  if (!S.set.sessions.some(x => x.id === 'comp')) { S.set.sessions.push({ id: 'comp', name: 'Competition' }); saveSettings(); }
+  if (fmBusy()) return;
+  audio(); C.ev = S.set.ev;
+  if (!S.set.sessions.some(x => x.id === 'comp')) { S.set.sessions.push({ id: 'comp', name: 'Competition', ev: '333' }); saveSettings(); }
+  const m = LS.get('ct.meet', null);       // a competition left part way through today carries on
+  C.meet = m && m.rounds && !m.done && EVS[m.ev] && Date.now() - m.d < 18 * 3600000 ? m : null;
+  if (C.meet && C.meet.ev !== S.set.ev) { useEvent(C.meet.ev); }
+  C.ev = C.meet ? C.meet.ev : S.set.ev;
   C.on = true; C.phase = 'intro'; C.res = []; C.pend = null; nameRound();
   $('pb').hidden = true;
   Hall.start();
@@ -1273,17 +1674,19 @@ function leaveComp() {
   if (st === 'insp') cancelInsp();
   C.on = false; C.timers.forEach(clearTimeout); C.timers = []; clearJudge();
   Hall.stop(); stopVoice();
+  FM.on = false; clearInterval(FM.tick);
   cancelHold(); cur = null; showScr(); newScramble();
   renderAll();
 }
 function startRound() {
   audio(); Hall.start();
-  const pid = S.set.cur !== 'comp' ? S.set.cur : (S.set.sessions.find(x => x.id !== 'comp') || {}).id;
-  const ps = stats(S.all.filter(s => s.ss === pid));
-  const ok = v => v != null && v !== Infinity;
-  if (ok(ps.cur[12])) { C.bl = Math.round(ps.cur[12]); C.blN = 'ao12'; } else if (ok(ps.cur[5])) { C.bl = Math.round(ps.cur[5]); C.blN = 'ao5'; } else { C.bl = null; C.blN = ''; }
+  // compare with your current practice average, from the session you last used for this event
+  const of = S.set.sessions.filter(x => x.id !== 'comp' && x.ev === C.ev), ps_ = of.find(x => x.id === S.set.cur) || of.find(x => x.id === (S.set.last || {})[C.ev]) || of[0];
+  const ps = stats(ps_ ? S.all.filter(s => s.ss === ps_.id) : [], C.ev), N = bestOf(C.ev) ? null : [12, 5, 3].find(n => ps.cur[n] != null && ps.cur[n] !== Infinity);
+  if (N) { C.bl = Math.round(ps.cur[N]); C.blN = AN(N); } else { C.bl = null; C.blN = ''; }
+  nameRound(); saveMeet();
   C.r = 'r' + rid(); C.att = 1; C.res = []; C.pend = null; C.sum = null; C.judge = pick(JUDGES);
-  say('ann', 'Group ' + C.group + ' for three by three, ' + C.round.toLowerCase() + ', please make your way to the competitor area.');
+  say('ann', 'Group ' + C.group + ' for ' + EVS[C.ev].say + ', ' + C.round.toLowerCase() + ', please make your way to the competitor area.');
   toWait(CO().waits ? 4000 : 0);
 }
 function toWait(ms) {
@@ -1298,34 +1701,56 @@ function toWait(ms) {
 function compAction() {
   if (C.phase === 'intro') startRound();
   else if (C.phase === 'scr') {
+    if (isFM()) { C.phase = 'ready'; say('judge', 'Sixty minutes. Go!'); renderComp(); fmStart(); return; }
     C.phase = 'ready'; say('judge', 'Are you ready?', true); renderComp();
-    if (btLive() && st === 'idle') startInsp(performance.now());   // with a timer, one press goes straight into inspection
+    if (btLive() && st === 'idle' && inspOn()) startInsp(performance.now());   // with a timer, one press goes straight into inspection
   }
   else if (C.phase === 'sign') { if (performance.now() - C.signAt > 700) sign(); }
-  else if (C.phase === 'done') { nameRound(); startRound(); }
+  else if (C.phase === 'done') $('cdNext').click();
 }
-function compStop(t, p) {
-  C.pend = { t, p, s: cur ? cur.s : '' };
+function compStop(t, p, o) {
+  C.pend = { t, p, s: cur ? cur.s : '', ...(o || {}) };
   C.phase = 'sign'; C.signAt = performance.now(); C.inkRow = C.att; C.inkAt = Date.now();
   renderComp();
 }
-function setPend(p) { if (C.pend) { C.pend.p = p; renderComp(); } }
+function setPend(p) { if (C.pend) { if (C.pend.m && C.pend.m.length === 2 && mbOut(C.pend.m[0], C.pend.m[1])) p = -1; C.pend.p = p; renderComp(); } }
 function sign() {
   const P = C.pend; if (!P) return;
   C.res.push(P); C.pend = null;
-  addSolve(P.t, P.p, { ss: 'comp', r: C.r, a: C.att, bl: C.bl, s: P.s, quiet: true });
-  if (C.att >= 5) { finish(); return; }
+  addSolve(P.t, P.p, { ss: 'comp', r: C.r, a: C.att, bl: C.bl, s: P.s, e: C.ev, m: P.m, c: P.c, quiet: true });
+  const r_ = RND(), missed = r_ && r_.cut && C.att === r_.cut.n && !C.res.some(x => eff(x) < r_.cut.t);
+  if (C.att >= tries(C.ev) || missed) { finish(missed); return; }
   C.att++;
   toWait(CO().waits ? 2500 + Math.random() * 5500 : 0);
 }
-function finish() {
+function finish(missed) {
   C.phase = 'done';
-  const e = C.res.map(eff), a = avg(e), best = e.reduce((p, q) => q < p ? q : p, Infinity);
+  const e = C.res.map(eff), a = missed ? Infinity : score(e, C.ev), best = missed ? (bestOf(C.ev) ? null : lo(e)) : other(e, C.ev);
   const prev = compRounds().filter(x => x.r !== C.r && x.avg != null && x.avg !== Infinity).map(x => x.avg);
   const pb = a !== Infinity && prev.length > 0 && a < Math.min(...prev);
   const beat = a !== Infinity && C.bl != null && a < C.bl;
-  C.sum = { a, best, pb, beat, first: !prev.length };
-  if (a !== Infinity) Hall.applause(pb ? 1 : beat ? .7 : .3, pb ? 5.5 : beat ? 3.8 : 2.2);
+  C.sum = { a, best, pb, beat, first: !prev.length, missed };
+  // the rest of the round: everyone else's results, then where you placed and who goes through
+  const M = C.meet, R_ = RND();
+  if (M && R_) {
+    const me = { me: true, nm: 'You', v: e, ...rankOf(e, C.ev, R_) };
+    if (missed) { me.made = false; me.sc = Infinity; }
+    const all = [me, ...M.ins.map(i => { const x = simRound(M.field[i], C.ev, R_); return { i, nm: M.field[i].nm, v: x.v, ...rankOf(x.v, C.ev, R_) }; })].sort(cmpRes);
+    let place = 0; all.forEach((x, k) => { x.pl = k && !cmpRes(all[k - 1], x) ? all[k - 1].pl : k + 1; });
+    const ok = x => x.best !== Infinity;                       // Regulation 9p4: only DNFs can't advance
+    const goes = R_.adv ? all.filter(x => ok(x) && x.pl <= R_.adv) : [];
+    me.adv = goes.includes(me); place = me.pl;
+    M.ranks[M.ri] = all.map(x => ({ nm: x.nm, me: !!x.me, pl: x.pl, sc: x.sc, best: x.best, made: x.made, adv: goes.includes(x) }));
+    C.sum.place = place; C.sum.of = all.length; C.sum.adv = me.adv; C.sum.final = !R_.adv; C.sum.cutLine = goes.length ? goes[goes.length - 1].sc : null;
+    C.sum.cutBest = goes.length ? goes[goes.length - 1].best : null; C.sum.roundName = R_.name;
+    // remember the round's name and your place on its solves, for the past-rounds list
+    for (const s of S.all) if (s.r === C.r) { s.rn = R_.name; s.pl = place + '/' + all.length; const cid = S.where[s.i]; if (cid) mark(cid); }
+    if (me.adv) { M.ins = goes.filter(x => !x.me).map(x => x.i); M.ri++; } else M.done = true;
+    saveMeet();
+    setTimeout(() => { if (C.on) say('ann', 'Results for ' + EVS[C.ev].say + ', ' + R_.name.toLowerCase() + (R_.adv ? ', are posted. The top ' + R_.adv + ' advance.' : ', are posted. Congratulations to our podium.')); }, 1800);
+  }
+  const win = C.sum.final && C.sum.place === 1, pod = C.sum.final && C.sum.place <= 3;
+  if (a !== Infinity || C.sum.adv) Hall.applause(win ? 1 : pb || pod ? .85 : C.sum.adv ? .6 : beat ? .55 : .3, win ? 7 : pb || pod ? 5 : C.sum.adv ? 3.5 : 2.2);
   renderComp();
 }
 
@@ -1350,7 +1775,7 @@ function hideJudge() { clearTimeout(jHide); $('judge').hidden = true; }
 /* voices: Claude voice where offered, else the browser's own; text always on screen */
 let tts = null, ttsLat = 700, ttsAsk = 0;
 const ANN = [
-  g => 'Group ' + g + ' for three by three, please make your way to the competitor area.',
+  g => 'Group ' + g + ' for ' + EVS[C.ev].say + ', please make your way to the competitor area.',
   g => 'Scramblers for group ' + g + ', please come to the scrambling table.',
   () => 'If you are judging the next group, please come to the front now.',
   () => 'Please keep the area around the stations clear. Thank you.',
@@ -1522,47 +1947,79 @@ function renderComp() {
   document.body.classList.toggle('comp', C.on);
   $('compBtn').textContent = C.on ? 'Leave competition' : 'Competition';
   $('compBtn').classList.toggle('pri', !C.on);
+  fmShow();
   if (!C.on) { $('time').hidden = false; $('sub').hidden = false; hideJudge(); return; }
-  const ph = C.phase, o = CO(), idle = st === 'idle' && !hold && !arm;
+  const ev = C.ev, E = EVS[ev], N = tries(ev), it = things(ev), ph = C.phase, o = CO(), idle = st === 'idle' && !hold && !arm;
   $('cIntro').hidden = ph !== 'intro'; $('cDone').hidden = ph !== 'done';
   const mid = !(ph === 'intro' || ph === 'done');
   $('time').hidden = !mid; $('sub').hidden = !mid;
   // scramble band
   const lbl = $('scrLbl'), scr = $('scr');
-  if (!mid) { lbl.textContent = '3x3 · ' + C.round + ' · Group ' + C.group; scr.className = 'wait'; scr.textContent = ph === 'intro' ? 'Your scrambles appear here once the round starts.' : 'Round complete.'; drawNet(null); }
-  else if (ph === 'wait') { lbl.textContent = 'Attempt ' + C.att + ' of 5'; scr.className = 'wait'; scr.textContent = 'The scrambler is bringing your cube…'; drawNet(null); }
-  else { lbl.textContent = 'Attempt ' + C.att + ' of 5 · scramble your cube with this'; showScr(); }
+  $('mbCtl').hidden = kind(ev) !== 'mb' || ph !== 'intro';
+  if (!mid) { lbl.textContent = E.n + ' · ' + C.round + ' · Group ' + C.group; scr.className = 'wait'; scr.textContent = ph === 'intro' ? (N === 1 ? 'Your scramble appears here once the round starts.' : 'Your scrambles appear here once the round starts.') : 'Round complete.'; drawNet(null); }
+  else if (ph === 'wait') { lbl.textContent = 'Attempt ' + C.att + ' of ' + N; scr.className = 'wait'; scr.textContent = isFM() ? 'The judge is bringing your scramble sheet…' : 'The scrambler is bringing your ' + it + '…'; drawNet(null); }
+  else { lbl.textContent = 'Attempt ' + C.att + ' of ' + N + (isFM() ? '' : ' · scramble your ' + it + ' with ' + (kind(ev) === 'mb' ? 'these' : 'this')); showScr(); }
   // stage
   if (idle && mid) {
     paint('');
-    $('time').textContent = ph === 'sign' && C.pend ? label(C.pend) : '0.00';
-    $('sub').textContent = ph === 'wait' ? 'Waiting for your cube…'
-      : ph === 'scr' && btLive() ? (touchy ? 'Scramble it, then tap Start inspection' : 'Scramble it, then press Space to start inspection')
-      : ph === 'scr' ? (touchy ? 'Scramble it, cover it, then tap Cube scrambled' : 'Scramble it, cover it, then press Space')
+    $('time').textContent = ph === 'sign' && C.pend ? label(C.pend) : isFM() ? '60:00' : '0.00';
+    if (isFM() && ph === 'ready') fmTick();
+    else $('sub').textContent = ph === 'wait' ? (isFM() ? 'Waiting for your scramble…' : 'Waiting for your ' + it + '…')
+      : ph === 'scr' && isFM() ? (touchy ? 'Tap Start when you are ready' : 'Press Space when you are ready')
+      : ph === 'scr' && btLive() && inspOn() ? (touchy ? 'Scramble it, then tap Start inspection' : 'Scramble it, then press Space to start inspection')
+      : ph === 'scr' ? (touchy ? 'Scramble ' + (it === 'cubes' ? 'them, cover them' : 'it, cover it') + ', then tap the button' : 'Scramble ' + (it === 'cubes' ? 'them, cover them' : 'it, cover it') + ', then press Space')
+      : ph === 'ready' && !inspOn() ? (btLive() ? 'Put your hands on the timer. Memorising counts.' : touchy ? 'Touch and hold, release to start. Memorising counts.' : 'Hold Space, release to start. Memorising counts.')
       : ph === 'ready' ? (touchy ? 'Touch the timer to start inspection' : 'Press Space to start inspection')
       : (touchy ? 'Check the result, then sign' : 'Check the result, then sign (Space)');
   }
-  const act = $('cAct'); act.hidden = !(ph === 'scr' || ph === 'sign'); act.textContent = ph === 'scr' ? (btLive() ? 'Start inspection' : 'Cube scrambled') : 'Sign scorecard';
+  const act = $('cAct'); act.hidden = !(ph === 'scr' || ph === 'sign'); act.textContent = ph !== 'scr' ? 'Sign scorecard' : isFM() ? 'Start 60 minutes' : btLive() && inspOn() ? 'Start inspection' : it[0].toUpperCase() + it.slice(1) + ' scrambled';
   $('cpen').hidden = !(ph === 'sign' && C.pend);
-  if (ph === 'sign' && C.pend) for (const b of $('cpen').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', String(Number(b.dataset.p) === (C.pend.p > 0 ? 2000 : C.pend.p)));
+  if (ph === 'sign' && C.pend) for (const b of $('cpen').querySelectorAll('[data-p]')) { if (b.dataset.p === '2000') b.hidden = !!C.pend.m; b.setAttribute('aria-pressed', String(Number(b.dataset.p) === (C.pend.p > 0 ? 2000 : C.pend.p))); }
+  const M = C.meet, R0 = RND();
   if (ph === 'intro') {
-    $('ciTitle').textContent = '3x3 · ' + C.round;
+    const going = M && M.ri > 0, lv = LEVELS[M ? M.level : 'local'];
+    $('ciTitle').textContent = E.n + ' · ' + (going ? C.round : lv.name);
+    $('cEv').innerHTML = evOpts(ev); $('cEv').disabled = !!going;
+    $('cLvl').innerHTML = Object.entries(LEVELS).map(([k, v]) => '<option value="' + k + '"' + (k === (M ? M.level : 'local') ? ' selected' : '') + '>' + v.name + '</option>').join(''); $('cLvl').disabled = !!going;
+    $('ciGo').textContent = going ? 'Continue: ' + C.round : 'Start ' + (M.rounds.length > 1 ? 'the first round' : 'the final');
+    $('ciNew').hidden = !going;
+    const sd = seedOf(ev), lim = R0 && R0.lim;
+    let seed = 'Unseeded: you have no practice results for ' + E.n + ' yet, so you start at the bottom of the psych sheet.';
+    if (sd) { const above = M.field.filter(x => x.mu < sd.v).length; seed = 'Seeded ' + ordinal(above + 1) + ' of ' + (M.field.length + 1) + ' by your ' + sd.n + ' (' + (bestOf(ev) ? fmtS(sd.v, ev) : fmtA(sd.v, ev)) + ').'; }
+    $('ciPlan').textContent = going ? 'You made it through to the ' + C.round.toLowerCase() + ' with ' + (R0.n - 1) + ' others.'
+      : M.rounds[0].n + ' competitors · ' + M.rounds.map((r, k) => r.name + (r.adv ? ' (top ' + r.adv + ' advance)' : '')).join(' → ') + '. '
+        + (M.rounds[0].cut ? 'Cutoff in the first round: beat ' + fmt(M.rounds[0].cut.t).replace(/\.00$/, '') + ' in your first ' + (M.rounds[0].cut.n === 1 ? 'attempt' : M.rounds[0].cut.n + ' attempts') + ' to get the rest. ' : '')
+        + (lim ? 'Time limit ' + fmt(lim).replace(/\.00$/, '') + ' an attempt. ' : '') + seed;
+    $('ciText').textContent = ({ a5: 'Five attempts, scored as an average of 5 with the best and worst left out.', m3: 'Three attempts, scored as a mean of 3, so every one counts.', b5: 'Five attempts, and your best one is your result.', b3: 'Three attempts, and your best one is your result.', b1: 'One attempt.' })[E.fmt] + ' '
+      + (kind(ev) === 'bld' ? 'There is no inspection, and memorising counts in your time.' : kind(ev) === 'fm' ? 'You get 60 minutes each time, with a call at five to go, and the app checks the solution you hand in.' : kind(ev) === 'mb' ? 'You get 10 minutes for each cube, up to 60, and memorising counts. Each cube solved is a point and each one missed takes a point off.' : 'A judge calls 8 and 12 seconds during inspection.')
+      + (kind(ev) === 'fm' ? '' : ' The timer needs a 0.55 s hold like a stackmat.') + ' Once you sign a result it stays.';
     $('cCrowd').value = String(o.crowd); $('cAnn').checked = o.ann; $('cJudge').checked = o.judge; $('cWaits').checked = o.waits;
   }
   if (ph === 'done' && C.sum) {
     const m = C.sum;
-    $('cdKick').textContent = m.pb ? 'New best competition average' : C.round + ' complete';
-    $('cdAvg').innerHTML = '<small>Average of 5</small>' + esc(fmtAvg(m.a));
-    let line = 'Best single ' + fmt(m.best) + '.';
+    const rn = m.roundName || C.round;
+    $('cdKick').textContent = m.place == null ? (m.pb ? 'New best competition ' + (bestOf(ev) ? 'result' : mainName(ev).toLowerCase()) : rn + ' complete')
+      : m.final ? (m.place === 1 ? 'You won ' + E.n + '!' : m.place <= 3 ? ordinal(m.place) + ' place: you’re on the podium' : 'Final: ' + ordinal(m.place) + ' of ' + m.of)
+      : m.adv ? 'Through to the ' + (RND() ? RND().name.toLowerCase() : 'next round') + ': ' + ordinal(m.place) + ' of ' + m.of
+      : m.missed ? 'Missed the cutoff in the ' + rn.toLowerCase() : 'Out in the ' + rn.toLowerCase() + ': ' + ordinal(m.place) + ' of ' + m.of;
+    $('cdAvg').innerHTML = m.missed ? '<small>Cutoff</small>Not made' : '<small>' + fmtName(ev) + '</small>' + esc(bestOf(ev) ? fmtS(m.a, ev) : fmtA(m.a, ev));
+    let line = !bestOf(ev) ? 'Best single ' + esc(fmtS(m.best, ev)) + '.' : m.best != null ? otherName(ev) + ' of ' + N + ' ' + esc(fmtA(m.best, ev)) + '.' : '';
     if (m.a !== Infinity && C.bl != null) {
       const dlt = m.a - C.bl;
-      line += ' <span class="' + (dlt <= 0 ? 'up' : 'down') + '">' + esc(fmtAvg(Math.abs(dlt))) + (dlt <= 0 ? ' faster' : ' slower') + '</span> than your practice ' + esc(C.blN) + ' (' + esc(fmtAvg(C.bl)) + ').';
-    } else if (m.a === Infinity) line += ' Two DNFs make the average a DNF.';
+      line += ' <span class="' + (dlt <= 0 ? 'up' : 'down') + '">' + esc(fmtA(Math.abs(dlt), ev)) + (kind(ev) === 'fm' ? (dlt <= 0 ? ' fewer moves' : ' more moves') : dlt <= 0 ? ' faster' : ' slower') + '</span> than your practice ' + esc(C.blN) + ' (' + esc(fmtA(C.bl, ev)) + ').';
+    } else if (m.missed) { const c0 = C.meet && C.meet.rounds[0].cut; if (c0) line += ' You needed under ' + esc(fmt(c0.t).replace(/\.00$/, '')) + ' in your first ' + (c0.n === 1 ? 'attempt' : c0.n + ' attempts') + '.'; }
+    else if (m.a === Infinity) line += bestOf(ev) ? ' No success this time.' : N === 3 ? ' One DNF makes the mean a DNF.' : ' Two DNFs make the average a DNF.';
+    if (m.place != null && !m.final) {
+      const cl = m.cutLine, need = cl == null ? '' : cl === Infinity ? (m.cutBest === Infinity || m.cutBest == null ? '' : 'no ' + mainName(ev).toLowerCase() + ', but a best single of ' + fmtS(m.cutBest, ev)) : bestOf(ev) ? fmtS(cl, ev) : fmtA(cl, ev);
+      line += ' The top ' + RND_prev() + ' went through' + (need ? ', and the last place through had ' + esc(need) + '.' : '.');
+    }
+    if (m.pb && m.place != null) line += ' A new best competition ' + (bestOf(ev) ? 'result' : mainName(ev).toLowerCase()) + '.';
     $('cdLine').innerHTML = line;
+    $('cdNext').textContent = M && !M.done ? 'Start the ' + RND().name.toLowerCase() : 'New competition';
   }
   // scorecard
   let rows = '';
-  for (let k = 1; k <= 5; k++) {
+  for (let k = 1; k <= N; k++) {
     const done = C.res[k - 1], pend = k === C.att && ph === 'sign' ? C.pend : null, v = done || pend;
     const now = k === C.att && mid;
     const ink = k === C.inkRow && Date.now() - C.inkAt < 800 ? ' ink' : '';
@@ -1570,22 +2027,45 @@ function renderComp() {
   }
   const fin = ph === 'done' && C.sum;
   $('card').innerHTML =
-    '<div class="ph"><div><small>Competition</small><b>Practice Open</b></div><div><small>Event</small><b>3x3x3</b></div><div><small>Round</small><b>' + esc(C.round) + '</b></div><div><small>Group</small><b>' + C.group + '</b></div></div>' +
+    '<div class="ph"><div><small>Competition</small><b>' + esc(LEVELS[M ? M.level : 'local'].comp) + '</b></div><div><small>Event</small><b>' + esc(E.n) + '</b></div><div><small>Round</small><b>' + esc(C.round) + '</b></div><div><small>Group</small><b>' + C.group + '</b></div></div>' +
     '<div class="who"><small>Competitor</small><span class="hand">You</span></div>' +
     '<table><thead><tr><th>#</th><th>Result</th><th>Judge</th><th>Competitor</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-    '<div class="pf"><span><small>Average</small><span class="hand">' + (fin ? esc(fmtAvg(C.sum.a)) : '') + '</span></span><span><small>Best</small><span class="hand">' + (fin ? esc(fmt(C.sum.best)) : '') + '</span></span></div>';
+    '<div class="pf"><span><small>' + mainName(ev) + '</small><span class="hand">' + (fin ? (C.sum.missed ? '–' : esc(bestOf(ev) ? fmtS(C.sum.a, ev) : fmtA(C.sum.a, ev))) : '') + '</span></span>' + (otherName(ev) ? '<span><small>' + otherName(ev) + '</small><span class="hand">' + (fin ? esc(bestOf(ev) ? fmtA(C.sum.best, ev) : fmtS(C.sum.best, ev)) : '') + '</span></span>' : '') + '</div>';
+  // the round's results (after it), or the psych sheet (before it)
+  const W = $('cResW'), rk = M && M.ranks[ph === 'done' ? (M.done ? M.ri : M.ri - 1) : -1];
+  W.hidden = !M;
+  if (M) {
+    let rows = [], head, note = '';
+    const show = (l, f) => { const mi = l.findIndex(x => x.me), keep = l.map((x, k) => k < 8 || Math.abs(k - mi) <= 2 || (x.adv && !l[k + 1]?.adv)); let gap = false, h = '';
+      l.forEach((x, k) => { if (!keep[k]) { if (!gap) h += '<div class="rr gap">⋯</div>'; gap = true; return; } gap = false; h += f(x); }); return h; };
+    if (rk) {
+      const r_ = M.rounds[M.done ? M.ri : M.ri - 1];
+      head = 'Results · ' + r_.name; note = r_.adv ? 'Top ' + r_.adv + ' advance (green).' : 'Final standings.';
+      const fv = v => bestOf(ev) ? fmtS(v, ev) : fmtA(v, ev);
+      $('cRes').innerHTML = '<p class="note">' + esc(note) + '</p><div class="rr hd"><span>#</span><span>Name</span><span>' + mainName(ev) + '</span><span>Best</span></div>' + show(rk, x => '<div class="rr' + (x.adv ? ' adv' : '') + (x.me ? ' me' : '') + '"><span>' + x.pl + '</span><span>' + esc(x.nm) + '</span><span>' + esc(x.made ? fv(x.sc) : '–') + '</span><span>' + esc(fmtS(x.best, ev)) + '</span></div>');
+    } else {
+      const mbk = kind(ev) === 'mb', sd = seedOf(ev), l = M.ins.map(i => ({ nm: M.field[i].nm, v: mbk ? -M.field[i].mu : M.field[i].mu })); l.push({ nm: 'You', me: true, v: sd ? sd.v : Infinity }); l.sort((a, b) => cmp(a.v, b.v));
+      head = (R0 ? R0.name : '') + ' · psych sheet'; note = (R0 && R0.n) + ' competitors, ranked by their usual ' + (bestOf(ev) ? 'best' : mainName(ev).toLowerCase()) + '.';
+      $('cRes').innerHTML = '<p class="note">' + esc(note) + '</p><div class="rr hd"><span>#</span><span>Name</span><span>Seed</span><span></span></div>' + show(l.map((x, k) => ({ ...x, k })), x => '<div class="rr' + (x.me ? ' me' : '') + '"><span>' + (x.k + 1) + '</span><span>' + esc(x.nm) + '</span><span>' + esc(x.v === Infinity ? '–' : mbk ? '~' + Math.round(-x.v) + ' points' : bestOf(ev) ? fmtS(x.v, ev) : fmtA(x.v, ev)) + '</span><span></span></div>');
+    }
+    $('cResH').textContent = head;
+  }
   // past rounds
   const R = compRounds().filter(x => x.avg != null).slice(0, 20);
   const bestAvg = R.reduce((p, x) => x.avg < p ? x.avg : p, Infinity);
-  $('hist').innerHTML = R.length ? '<div class="hr hd"><span style="text-align:left">Date</span><span>Average</span><span>Best</span><span>vs practice</span></div>' + R.map(x => {
+  const bo = bestOf(ev), cols = ' style="grid-template-columns:minmax(0,1.1fr) repeat(' + (1 + (otherName(ev) ? 1 : 0) + (bo ? 0 : 1)) + ',minmax(0,1fr))"', f1 = bo ? fmtS : fmtA, f2 = bo ? fmtA : fmtS;
+  $('hist').innerHTML = R.length ? '<div class="hr hd"' + cols + '><span style="text-align:left">Date</span><span>' + mainName(ev) + '</span>' + (otherName(ev) ? '<span>' + otherName(ev) + '</span>' : '') + (bo ? '' : '<span>vs practice</span>') + '</div>' + R.map(x => {
     const dlt = x.avg !== Infinity && x.bl != null ? x.avg - x.bl : null;
-    return '<div class="hr"><span style="text-align:left">' + esc(new Date(x.d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) + '</span><span><b' + (x.avg === bestAvg && x.avg !== Infinity ? ' class="pbr"' : '') + '>' + esc(fmtAvg(x.avg)) + '</b></span><span>' + esc(fmt(x.best)) + '</span><span class="' + (dlt == null ? '' : dlt <= 0 ? 'up' : 'down') + '">' + (dlt == null ? '–' : (dlt <= 0 ? '−' : '+') + esc(fmtAvg(Math.abs(dlt)))) + '</span></div>';
-  }).join('') : '<p class="empty" style="padding:6px 0">Finished rounds appear here, with how each compares to your practice average.</p>';
+    return '<div class="hr"' + cols + '><span style="text-align:left">' + esc(new Date(x.d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) + (x.rn ? ' · ' + esc(x.rn) + (x.pl ? ' · ' + esc(x.pl.replace(/^(\d+)\//, (q, n) => ordinal(Number(n)) + '/')) : '') : '') + '</span><span><b' + (x.avg === bestAvg && x.avg !== Infinity ? ' class="pbr"' : '') + '>' + esc(f1(x.avg, ev)) + '</b></span>' + (otherName(ev) ? '<span>' + esc(f2(x.best, ev)) + '</span>' : '') + (bo ? '' : '<span class="' + (dlt == null ? '' : dlt <= 0 ? 'up' : 'down') + '">' + (dlt == null ? '–' : (dlt <= 0 ? '−' : '+') + esc(fmtA(Math.abs(dlt), ev))) + '</span>') + '</div>';
+  }).join('') : '<p class="empty" style="padding:6px 0">Finished ' + esc(E.n) + ' rounds appear here' + (bo ? '.' : ', with how each compares to your practice average.') + '</p>';
 }
 
 $('compBtn').addEventListener('click', () => C.on ? leaveComp() : enterComp());
 $('ciGo').addEventListener('click', () => startRound());
-$('cdNext').addEventListener('click', () => { nameRound(); startRound(); });
+$('cEv').addEventListener('change', e => { e.target.blur(); useEvent(e.target.value); C.ev = S.set.ev; C.meet = null; LS.set('ct.meet', null); nameRound(); refill(kind(C.ev) === 'mb' ? '333bf' : C.ev); renderAll(); });
+$('cdNext').addEventListener('click', () => { if (C.meet && !C.meet.done) startRound(); else { C.meet = null; C.phase = 'intro'; nameRound(); renderComp(); } });
+$('ciNew').addEventListener('click', () => { C.meet = null; LS.set('ct.meet', null); nameRound(); renderComp(); });
+$('cLvl').addEventListener('change', e => { e.target.blur(); CO().level = e.target.value; saveSettings(); if (!C.meet || !C.meet.ri) { C.meet = null; LS.set('ct.meet', null); nameRound(); } renderComp(); });
 $('cdLeave').addEventListener('click', leaveComp);
 $('cAct').addEventListener('click', () => { if (C.phase === 'sign') sign(); else compAction(); });
 $('cpen').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) setPend(Number(b.dataset.p)); });
@@ -1623,7 +2103,7 @@ function ganParse(u) {
 // timer states: 6 hands on, 1 get set (green), 2 hands off too early, 3 running, 4 stopped, 5 reset, 7 finished
 function onGan(e, at) {
   const s = e.s;
-  if (s === 0) return;   // not a state change (the timer also sends other packet types)
+  if (s === 0 || isFM() || document.querySelector('#mbD[open]')) return;   // 0 is not a state change (the timer also sends other packet types)
   const compOk = !C.on || C.phase === 'ready' || C.phase === 'scr';   // in a round, the timer counts once your cube is here
   if (s === 3) {
     if (st === 'run') return;
@@ -1854,6 +2334,47 @@ function icon() {
   cols.forEach((col, k) => { g.fillStyle = col; g.beginPath(); g.roundRect(34 + (k % 3) * 64, 34 + Math.floor(k / 3) * 64, 56, 56, 12); g.fill(); });
   return c.toDataURL('image/png');
 }
+/* ---------- desktop app updates ----------
+   The app checks on every launch and every 6 hours, downloads in the background and swaps the
+   new version in (desktop/updater.js). This shows where it's at, and puts a new page in place
+   straight away when it arrives just after launch while nothing is going on. */
+const UPD = { s: null, t0: performance.now() };
+const upIdle = () => st === 'idle' && !hold && !arm && !FM.on && !C.on && !document.querySelector('dialog[open]');
+function upRender() {
+  const s = UPD.s; if (!s) return;
+  const pct = Math.round((s.progress || 0) * 100), chip = $('upChip');
+  chip.hidden = !(s.state === 'downloading' || s.state === 'ready');
+  chip.textContent = s.state === 'downloading' ? 'Updating ' + pct + '%' : 'Restart to update';
+  chip.classList.toggle('pri', s.state === 'ready'); chip.disabled = s.state !== 'ready';
+  chip.title = s.state === 'ready' ? 'Version ' + s.version + ' is ready. It also starts by itself next time you open the app.' : 'Downloading version ' + s.version;
+  const when = s.checkedAt ? ' Checked at ' + new Date(s.checkedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : '';
+  $('upTxt').textContent = 'You have version ' + s.web + (s.web !== s.shell ? ' (app ' + s.shell + ')' : '') + '. ' + ({
+    idle: 'Updates are checked every time you open the app.',
+    checking: 'Checking for updates…',
+    current: 'It’s up to date.' + when,
+    offline: 'You’re offline, so it will check again later.',
+    downloading: 'Downloading version ' + s.version + ' in the background… ' + pct + '%',
+    ready: 'Version ' + s.version + ' is ready: restart now, or it starts by itself next time you open the app.',
+    error: 'Couldn’t update: ' + s.error
+  })[s.state];
+  $('upProg').hidden = s.state !== 'downloading'; $('upProg').querySelector('i').style.width = pct + '%';
+  $('upGo').hidden = s.state !== 'ready'; $('upCheck').disabled = s.state === 'checking' || s.state === 'downloading';
+}
+function upState(s) {
+  UPD.s = s; upRender();
+  if (s.state === 'ready' && s.kind === 'content' && performance.now() - UPD.t0 < 90000 && upIdle()) NATIVE.update.apply();
+}
+if (NATIVE && NATIVE.update) {
+  NATIVE.update.onState(upState); NATIVE.update.state().then(upState, () => {});
+  $('upCheck').addEventListener('click', () => NATIVE.update.check());
+  const upGo = () => {
+    if (st !== 'idle') return;
+    if (FM.on && isFM()) { toast('Submit or stop your fewest-moves attempt first'); return; }
+    NATIVE.update.apply();
+  };
+  $('upGo').addEventListener('click', upGo); $('upChip').addEventListener('click', upGo);
+  NATIVE.info().then(i => { const was = LS.get('ct.ver', null), now = i.web || i.version; if (was && was !== now) toast('Updated to version ' + now); LS.set('ct.ver', now); }, () => {});
+}
 async function desktopSetup() {
   const d = await use('desktop');
   if (d && d.app && d.app.dock) {
@@ -1884,7 +2405,7 @@ async function desktopSetup() {
 
 /* ---------- boot ---------- */
 loadLocal(); rebuild(); renderAll(); syncUI(); btRender();
-startScrambler(); newScramble();
+newScramble();
 connect();
 use('downloads').then(d => { downloads = d; if (!d && !STANDALONE) $('expBtn').hidden = true; });
 if (STANDALONE) appSetup();
