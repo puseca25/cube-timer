@@ -76,6 +76,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
 .pen button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .quick{display:flex;gap:28px;font-size:18px;color:var(--mut)}
 .quick b{color:var(--ink);font:700 22px var(--num);font-variant-numeric:tabular-nums;margin-left:6px}
+.quick>span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.quick small{font-size:14px;font-variant-numeric:tabular-nums}
 #pb{background:var(--blue);color:#fff;border-radius:14px;padding:10px 18px;text-align:center;font-weight:700;font-size:18px;line-height:1.35}
 #pb small{display:block;font-weight:500;font-size:15px;opacity:.9}
 @media (prefers-reduced-motion:no-preference){#pb{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}}
@@ -105,6 +107,9 @@ aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-h
 
 body.live header,body.live #band,body.live aside,body.live .pen,body.live .quick,body.live #pb{visibility:hidden}
 body.live #stage{cursor:none}
+/* while inspecting and solving, the timer fills the window, centred */
+body.live #stage{position:fixed;inset:0;z-index:20;background:var(--bg);min-height:0}
+body.live #stage>.pen,body.live #stage>.quick,body.live #pb,body.live #compCtl{display:none}
 
 dialog{border:none;border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -234,7 +239,7 @@ body:not(.native) .nat-only{display:none!important}
 <section id="band" aria-label="Scramble">
   <div class="scr">
     <p id="scrLbl" class="comp-only"></p>
-    <p id="scr" class="wait">Preparing scrambles…</p>
+    <p id="scr" class="wait">Scrambling…</p>
     <div class="row"><label id="mbCtl" hidden>Cubes <select id="mbN"></select></label><button id="nextS" type="button" class="prac-only">Next</button><button id="copyS" type="button">Copy</button></div>
   </div>
   <button id="netBtn" type="button" aria-label="Show the scrambled puzzle larger"><svg id="net" viewBox="-0.15 -0.15 12.3 9.3" role="img" aria-label="Scrambled puzzle preview"></svg></button>
@@ -293,7 +298,7 @@ body:not(.native) .nat-only{display:none!important}
     <div class="meta"><span>Solves <b id="mCount">0</b></span><span>Mean <b id="mMean">–</b></span></div>
     <div class="list">
       <table><thead><tr id="listH"></tr></thead><tbody id="listB"></tbody></table>
-      <div class="empty" id="empty">Your solves will appear here. Press space (or touch the timer) to start.</div>
+      <div class="empty" id="empty"></div>
       <button id="more" type="button" hidden>Show more</button>
     </div>
     </div>
@@ -309,32 +314,32 @@ body:not(.native) .nat-only{display:none!important}
   <label class="sw" style="justify-self:start"><input type="checkbox" id="beepT"> Inspection beeps at 8 and 12 seconds</label>
   <hr>
   <div class="sa-only dlg" style="padding:0;gap:14px">
-    <div><h3>Sync across devices</h3><p>Solves are kept in this browser. To have them on your other computers and your phone, the app can keep them in a secret gist on your GitHub account.</p></div>
+    <div><h3>Sync across devices</h3><p>Keeps your solves in a secret gist on your GitHub account, so all your devices have them.</p></div>
     <div id="ghOff" style="display:grid;gap:12px">
       <ol class="steps">
         <li>Create a token with only the <b>gist</b> permission: <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Cube%20timer%20sync" target="_blank" rel="noopener">github.com/settings/tokens/new</a> (classic token, pick an expiry you like).</li>
-        <li>Paste it here and press Connect. Do the same on each device, with the same GitHub account.</li>
+        <li>Paste it here and press Connect. Do the same on each device.</li>
       </ol>
       <div class="row"><label class="field" style="flex:1 1 220px"><span>GitHub token</span><input type="password" id="ghTok" autocomplete="off" spellcheck="false"></label><button type="button" id="ghGo" style="align-self:end">Connect</button></div>
-      <p style="font-size:14px">The token stays in this browser and is only sent to GitHub. Anyone who can use this browser profile could read it, so use a token that can do nothing but gists.</p>
+      <p style="font-size:14px">The token stays on this device and is only sent to GitHub.</p>
     </div>
     <div id="ghOn" hidden style="display:grid;gap:12px"><p id="ghWho"></p><div class="row"><button type="button" id="ghSync">Sync now</button><button type="button" id="ghOut">Turn off on this device</button></div></div>
     <p id="ghMsg" role="status"></p>
   </div>
   <hr class="sa-only">
-  <div><h3>Import from csTimer</h3><p>In csTimer open Export, choose “Export to file”, then pick that file here. Each csTimer session becomes a session here, with its event; solves already imported are skipped.</p></div>
+  <div><h3>Import from csTimer</h3><p>In csTimer, Export → Export to file, then pick the file here.</p></div>
   <input type="file" id="impF" accept=".txt,.json,application/json,text/plain">
   <div id="impInfo" hidden></div>
   <div class="prog" id="impProg" hidden><i></i></div>
   <hr>
-  <div><h3>Export</h3><p>Saves every session in csTimer’s format, so it imports straight back into csTimer or here.</p></div>
+  <div><h3>Export</h3><p>Every session, in csTimer’s format.</p></div>
   <div class="row"><button type="button" id="expBtn">Download export</button><button type="button" id="expCopy">Copy export</button></div>
+  <hr class="nat-only">
   <div class="nat-only dlg" style="padding:0;gap:12px">
-    <div><h3>App updates</h3><p id="upTxt">Updates are checked every time you open the app.</p></div>
+    <div><h3>App updates</h3><p id="upTxt"></p></div>
     <div class="prog" id="upProg" hidden><i></i></div>
     <div class="row"><button type="button" id="upCheck">Check now</button><button type="button" class="pri" id="upGo" hidden>Restart to update</button></div>
   </div>
-  <hr class="nat-only">
   <hr>
   <div><h3>Keys</h3></div>
   <div class="keys">
@@ -345,7 +350,7 @@ body:not(.native) .nat-only{display:none!important}
     <kbd>Delete</kbd><span>Delete the last solve (with undo)</span>
     <kbd>N</kbd><span>Next scramble</span>
   </div>
-  <p>With a Bluetooth timer connected, Space (or a tap) only starts inspection: the timer starts and stops the solve, and Esc throws away a solve in progress.</p>
+  <p>With a Bluetooth timer, Space only starts inspection; the timer does the rest.</p>
   <button class="pri" value="close">Done</button>
 </form></dialog>
 
@@ -632,7 +637,7 @@ function avg(vals) {
   return mid.reduce((a, b) => a + b, 0) / mid.length;
 }
 function stats(list, ev) {
-  const e = list.map(eff), n = e.length, out = { n, single: null, last: n ? e[n - 1] : null, cur: {}, best: {}, roll: {}, mean: null, ev };
+  const e = list.map(eff), n = e.length, out = { n, single: null, last: n ? e[n - 1] : null, cur: {}, best: {}, roll: {}, bpa: {}, mean: null, ev };
   if (n) out.single = e.reduce((a, b) => b < a ? b : a, Infinity);
   const ok = e.filter(x => x !== Infinity);
   out.ok = ok.length;
@@ -642,6 +647,8 @@ function stats(list, ev) {
     let best = null;
     for (let i = N - 1; i < n; i++) { r[i] = avg(e.slice(i - N + 1, i + 1)); if (best == null || r[i] < best) best = r[i]; }
     out.roll[N] = r; out.best[N] = best; out.cur[N] = n >= N ? r[n - 1] : null;
+    // best possible: the average the next solve makes if it's the fastest of the window
+    out.bpa[N] = n >= N - 1 ? avg(e.slice(n - (N - 1)).concat(0)) : null;
   }
   return out;
 }
@@ -981,8 +988,22 @@ function tone(freqs, gap) {
    puzzle looks like afterwards. It runs in a worker; fewest-moves scrambles can take many seconds, so
    they get a worker of their own and never hold up the other events. */
 const ENG = { w: {}, n: 0, cb: new Map(), page: null, bad: false };
-const DEPTH = { '444': 2, '444bf': 2, '333fm': 1 };
-const stock = {}, asked = {};
+// how many scrambles stay ready for the event on screen, and for every other event
+const DEPTH = { '444': 4, '444bf': 3, '333fm': 2 }, AHEAD = { '444': 2, '444bf': 2, '333fm': 1 };
+// the ready scrambles are saved, so the app opens with scrambles already waiting; each is used once
+const KEEP = 'ct.scr';
+const stock = (() => {
+  const s = LS.get(KEEP, null), o = {};
+  if (s && typeof s === 'object') for (const [ev, l] of Object.entries(s)) if (EVS[ev] && Array.isArray(l)) o[ev] = l.filter(x => x && typeof x.s === 'string' && x.s && x.ev === ev).slice(0, 8);
+  return o;
+})(), asked = {};
+let keepT = 0;
+function keepStock(now) {
+  clearTimeout(keepT);
+  const save = () => { const o = {}; for (const [ev, l] of Object.entries(stock)) { const k = l.filter(x => !x.rm && !x.none); if (k.length) o[ev] = k; } if (!LS.set(KEEP, o)) try { localStorage.removeItem(KEEP); } catch {} };
+  if (now) save(); else keepT = setTimeout(save, 1500);
+}
+addEventListener('pagehide', () => keepStock(true));
 let cur = null, wantEv = '', scrTok = 0;
 function engine(which) {
   if (ENG.w[which]) return ENG.w[which];
@@ -1003,9 +1024,10 @@ function inPage(q) {
   ENG.page = ENG.page || new Promise((res, rej) => { const el = document.createElement('script'); el.src = 'vendor/scrambler.js'; el.onload = () => res(self.CTScrambler); el.onerror = rej; document.head.appendChild(el); });
   return ENG.page.then(c => c.run(q));
 }
-async function ask(ev, s) {
+// the event on screen uses 'main'; scrambles made ahead for other events use 'warm', so they never queue in front of it
+async function ask(ev, s, bg) {
   const q = { id: ++ENG.n, ev }; if (s != null) q.s = s;
-  let post; try { post = await engine(ev === '333fm' && s == null ? 'slow' : 'main'); } catch { return inPage(q); }
+  let post; try { post = await engine(ev === '333fm' && s == null ? 'slow' : bg ? 'warm' : 'main'); } catch { return inPage(q); }
   return new Promise((res, rej) => { ENG.cb.set(q.id, [res, rej]); post(q); });
 }
 const BIG = { '222': [2, 11], '333': [3, 25], '333oh': [3, 25], '333bf': [3, 25], '333fm': [3, 25], '444': [4, 45], '444bf': [4, 45], '555': [5, 60], '555bf': [5, 60], '666': [6, 80], '777': [7, 100] };
@@ -1019,16 +1041,16 @@ function randomMoves(ev) {          // last resort if the scramble engine can't 
   }
   return { s: out.join(' '), pic: null, ev, rm: true };
 }
-const make = ev => ask(ev).then(d => ({ s: d.s, pic: d.pic, ev }), () => { ENG.bad = true; return randomMoves(ev); });
-function refill(ev) {
+const make = (ev, bg) => ask(ev, null, bg).then(d => ({ s: d.s, pic: d.pic, ev }), () => { ENG.bad = true; return randomMoves(ev); });
+function refill(ev, depth) {
   const have = stock[ev] = stock[ev] || []; asked[ev] = asked[ev] || 0;
-  while (have.length + asked[ev] < (DEPTH[ev] || 3)) { asked[ev]++; make(ev).then(x => { asked[ev]--; const w = waiting.findIndex(q => q[0] === ev); if (w >= 0) waiting.splice(w, 1)[0][1](x); else have.push(x); if (waiting.some(q => q[0] === ev)) refill(ev); }); }
+  while (have.length + asked[ev] < (depth || DEPTH[ev] || 5)) { asked[ev]++; make(ev, ev !== wantEv).then(x => { asked[ev]--; const w = waiting.findIndex(q => q[0] === ev); if (w >= 0) waiting.splice(w, 1)[0][1](x); else { have.push(x); keepStock(); } if (waiting.some(q => q[0] === ev)) refill(ev); }); }
 }
 const waiting = [];
 function nextScr(ev) {
   const have = stock[ev] || [];
   const p = have.length ? Promise.resolve(have.shift()) : new Promise(r => waiting.push([ev, r]));
-  refill(ev); return p;
+  keepStock(); refill(ev); return p;
 }
 async function newScramble() {
   const ev = wantEv = C.on ? C.ev : S.set.ev, tok = ++scrTok, mb = kind(ev) === 'mb';
@@ -1039,14 +1061,20 @@ async function newScramble() {
     x = { ev, list: l, s: l.map((q, k) => (k + 1) + ') ' + q.s).join('\n'), pic: null };
   } else x = await nextScr(ev);
   if (tok !== scrTok) { if (mb) (stock['333bf'] = stock['333bf'] || []).push(...x.list); else (stock[ev] = stock[ev] || []).push(x); return; }
-  cur = x; showScr(); fmReset();
+  cur = x; showScr(); fmReset(); warmAll();
+}
+// once the first scramble is up, a few scrambles for every other event are made in the background,
+// so switching events shows a scramble straight away (fewest moves keeps its own worker)
+function warmAll() {
+  if (warmAll.done || ENG.bad) return; warmAll.done = true;
+  for (const ev of Object.keys(EVS)) if (kind(ev) !== 'mb') refill(ev, AHEAD[ev] || 3);
 }
 const mbCount = () => Math.max(2, Math.min(60, Math.round(Number(S.set.mb)) || 3));
 function showScr() {
   const el = $('scr'), ev = C.on ? C.ev : S.set.ev;
   $('mbCtl').hidden = kind(ev) !== 'mb' || (C.on && C.phase !== 'intro');
   if (C.on && !['scr', 'ready', 'sign'].includes(C.phase)) return;      // between attempts renderComp owns the band
-  if (!cur) { el.className = 'wait'; el.textContent = ev === '333fm' ? 'Finding a fewest-moves scramble. This one can take a few seconds…' : 'Preparing your ' + EVS[ev].n + ' scramble…'; el.title = ''; drawNet(null); return; }
+  if (!cur) { el.className = 'wait'; el.textContent = 'Scrambling…'; el.title = ''; drawNet(null); return; }
   if (cur.none) { el.className = 'wait'; el.textContent = 'The scramble engine couldn’t load, so there are no ' + EVS[ev].n + ' scrambles right now. Reload to try again.'; drawNet(null); return; }
   const n = cur.s.split(/\s+/).length;
   if (cur.list) { el.className = ''; el.innerHTML = '<span class="mbl">' + cur.list.map((q, k) => '<li><span>' + (k + 1) + '</span><svg ' + picSvg(q.pic, true) + '</svg><span>' + esc(q.s) + '</span></li>').join('') + '</span>'; }
@@ -1116,7 +1144,7 @@ function idleText() {
   $('time').classList.toggle('wordy', kind(EVN()) === 'mb');
   $('time').textContent = last ? label(last) : isFM() ? '60:00' : '0.00';
   if (isFM()) { if (!FM.on) $('sub').textContent = last ? (out(last) ? 'Your last attempt' : 'moves') : 'Find the shortest solution you can'; else fmTick(); return; }
-  if (btLive()) { $('sub').textContent = inspOn() ? (touchy ? 'Tap to inspect, then use your timer' : 'Press space to inspect, then use your timer') : 'Put your hands on the timer'; return; }
+  if (btLive()) { $('sub').textContent = inspOn() ? (touchy ? 'Tap to inspect' : 'Press space to inspect') : 'Hands on the timer'; return; }
   $('sub').textContent = inspOn() ? (touchy ? 'Tap to inspect' : 'Press space to inspect') : (touchy ? 'Touch and hold, release to start' : 'Hold space, release to start');
 }
 function setLive(on) { document.body.classList.toggle('live', on); }
@@ -1148,7 +1176,7 @@ function cancelHold() { hold = false; ready = false; arm = false; clearTimeout(h
 function startInsp(ts) {
   st = 'insp'; i0 = ts; beeped = 0; setLive(true); paint(hold ? (ready ? 'ready' : 'hold') : 'insp');
   $('pb').hidden = true;
-  if (!hold) $('sub').textContent = btLive() ? 'Hands on the timer when you are ready' : touchy ? 'Touch and hold to start' : 'Hold space to start';
+  if (!hold) $('sub').textContent = btLive() ? 'Hands on the timer' : touchy ? 'Touch and hold to start' : 'Hold space to start';
   if (C.on) judgeCalls();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tickInsp);
 }
@@ -1157,7 +1185,7 @@ function tickInsp() {
   const el = (performance.now() - i0) / 1000, t = $('time');
   if (C.on) {          // like a real comp: no countdown on screen, the judge calls the time
     t.textContent = '0.00';
-    if (!hold) $('sub').textContent = el < 15 ? 'Inspecting' : el < 17 ? 'Over 15 seconds: +2' : 'Over 17 seconds: DNF';
+    if (!hold) $('sub').textContent = el < 15 ? 'Inspecting' : el < 17 ? '+2' : 'DNF';
   } else {
     if (el >= 8 && beeped < 1) { beeped = 1; tone([880]); }
     if (el >= 12 && beeped < 2) { beeped = 2; tone([880, 880]); }
@@ -1240,7 +1268,7 @@ function fmTick() {
   if (!FM.on || !isFM()) return;
   const left = Math.max(0, FM_MS - (performance.now() - FM.t0)), s = Math.ceil(left / 1000);
   $('time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  $('sub').textContent = left ? 'left to find and write your solution' : 'Time is up: submit what you have';
+  $('sub').textContent = left ? 'left' : 'Time’s up';
   if (left <= 300000 && !FM.five) { FM.five = true; if (C.on) say('judge', 'Five minutes remaining'); else toast('Five minutes remaining'); }
   if (!left) { clearInterval(FM.tick); if (C.on) { say('judge', 'Stop'); fmSubmit(true); } else tone([880, 880]); }
 }
@@ -1332,7 +1360,8 @@ function renderAll() {
   $('mCount').textContent = st_.ok === st_.n ? String(st_.n) : st_.ok + '/' + st_.n;
   $('mMean').textContent = fmtA(st_.mean, ev);
   const two = A.slice(0, 2);
-  $('quick').innerHTML = two.map(N => '<span>' + AN(N) + '<b>' + esc(fmtA(st_.cur[N], ev)) + '</b></span>').join('');
+  $('quick').innerHTML = two.map(N => '<span><span>' + AN(N) + '<b>' + esc(fmtA(st_.cur[N], ev)) + '</b></span>'
+    + (st_.bpa[N] != null ? '<small>best possible ' + esc(fmtA(st_.bpa[N], ev)) + '</small>' : '') + '</span>').join('');
   $('listH').innerHTML = '<th>#</th><th>' + (kind(ev) === 'fm' ? 'Moves' : kind(ev) === 'mb' ? 'Result' : 'Time') + '</th>' + two.map(N => '<th>' + AN(N) + '</th>').join('');
   // list (newest first)
   const show = Math.min(L.length, S.page * 100);
@@ -2286,9 +2315,9 @@ function btRender() {
       'Install the desktop app (Windows), which talks to the timer through Windows’ own Bluetooth.',
       'Open the app, then Connect timer.'
     ]).map(x => '<li>' + esc(x) + '</li>').join('');
-  $('btNote').textContent = nat ? 'The desktop app talks to the timer directly through Windows’ Bluetooth, not through a browser. It only reads what the timer sends and never writes to it. If it doesn’t show up, make sure the timer isn’t connected to the GAN app on your phone.'
+  $('btNote').textContent = nat ? 'Not showing up? Disconnect it from the GAN app on your phone.'
     : win ? 'Full access is used for one thing: the app saves a small listening script to the .cube-timer folder in your home folder and runs it with PowerShell. It only reads what the timer sends and never writes to it. Your timer is found again automatically next time.'
-    : web ? 'Uses your browser’s Bluetooth. If no timer shows up, make sure it is on and not connected to the GAN app on your phone.'
+    : web ? 'Not showing up? Check it’s on and not connected to the GAN app on your phone.'
     : STANDALONE ? 'This browser has no Web Bluetooth (Firefox and Safari don’t support it). Everything else works here as usual.'
     : 'The timer needs Bluetooth, which this view doesn’t allow. Everything else works here as usual.';
   $('btApp').hidden = nat;
@@ -2348,13 +2377,13 @@ function upRender() {
   chip.classList.toggle('pri', s.state === 'ready'); chip.disabled = s.state !== 'ready';
   chip.title = s.state === 'ready' ? 'Version ' + s.version + ' is ready. It also starts by itself next time you open the app.' : 'Downloading version ' + s.version;
   const when = s.checkedAt ? ' Checked at ' + new Date(s.checkedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : '';
-  $('upTxt').textContent = 'You have version ' + s.web + (s.web !== s.shell ? ' (app ' + s.shell + ')' : '') + '. ' + ({
-    idle: 'Updates are checked every time you open the app.',
-    checking: 'Checking for updates…',
-    current: 'It’s up to date.' + when,
-    offline: 'You’re offline, so it will check again later.',
-    downloading: 'Downloading version ' + s.version + ' in the background… ' + pct + '%',
-    ready: 'Version ' + s.version + ' is ready: restart now, or it starts by itself next time you open the app.',
+  $('upTxt').textContent = 'Version ' + s.web + (s.web !== s.shell ? ' (app ' + s.shell + ')' : '') + '. ' + ({
+    idle: '',
+    checking: 'Checking…',
+    current: 'Up to date.' + when,
+    offline: 'Offline.',
+    downloading: 'Downloading ' + s.version + '… ' + pct + '%',
+    ready: 'Version ' + s.version + ' installs when you restart.',
     error: 'Couldn’t update: ' + s.error
   })[s.state];
   $('upProg').hidden = s.state !== 'downloading'; $('upProg').querySelector('i').style.width = pct + '%';
