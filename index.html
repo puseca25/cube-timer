@@ -332,6 +332,7 @@ body.live #compCtl{visibility:hidden}
   <ol class="steps" id="btHow"></ol>
   <div class="row"><button type="button" class="pri" id="btGo">Connect</button><button type="button" id="btOff" hidden>Disconnect</button><button type="button" id="btInst" hidden>Install app</button><button type="button" id="btPerm" hidden>Permissions</button></div>
   <p id="btNote"></p>
+  <p id="btApp" class="sa-only">On Windows, the <a href="https://github.com/puseca25/cube-timer/releases/latest" target="_blank" rel="noopener">Cube timer desktop app</a> connects to the timer through Windows’ own Bluetooth, with no browser involved. It’s portable: one file, nothing to install.</p>
   <button value="close">Done</button>
 </form></dialog>
 
@@ -492,6 +493,9 @@ const use = n => (window.claude && window.claude.use) ? Promise.resolve(window.c
 // the same file runs as a Claude artifact and as a plain web page (GitHub Pages, or opened from disk)
 const STANDALONE = !(window.claude && window.claude.use);
 if (STANDALONE) document.body.classList.add('sa');
+// the Windows desktop app exposes its native Bluetooth helper here (no browser Bluetooth involved)
+const NATIVE = window.ctNative && window.ctNative.bt ? window.ctNative : null;
+if (NATIVE) document.body.classList.add('native');
 
 /* ---------- formatting & stats ---------- */
 const fmt = ms => {
@@ -1651,6 +1655,7 @@ function btSet(s) {
 }
 function btConnect() {
   BT.user = false; BT.err = '';
+  if (NATIVE) return natConnect();
   if (desk && desk.childProcess) return winConnect(true);
   if (webOK()) return webConnect();
   btRender();
@@ -1658,6 +1663,7 @@ function btConnect() {
 function btDisconnect() {
   BT.user = true; clearTimeout(BT.retry);
   const p = BT.proc; BT.proc = null; if (p) p.kill().catch(() => {});
+  if (NATIVE && BT.via === 'native') { NATIVE.bt.stop(); BT.via = ''; }
   const d = BT.dev; BT.dev = null; try { d && d.gatt && d.gatt.connected && d.gatt.disconnect(); } catch {}
   BT.err = ''; LS.set('ct.gan', null); btSet('off');
 }
@@ -1753,13 +1759,26 @@ function winLine(l) {
   }
 }
 
+// desktop app: gan-bridge.exe prints the same lines as the PowerShell helper
+function natConnect() {
+  if (BT.via === 'native' && BT.st !== 'off') return;
+  BT.via = 'native'; BT.user = false; BT.err = '';
+  btSet('connecting');
+  const saved = String(LS.get('ct.gan', '0'));
+  NATIVE.bt.start(/^[0-9A-Fa-f]{12}$/.test(saved) ? saved : '0');
+}
+if (NATIVE) {
+  NATIVE.bt.onLine(l => { if (BT.via === 'native' && !BT.user) winLine(l); });
+  NATIVE.bt.onExit(m => { if (BT.via !== 'native' || BT.user) return; BT.via = ''; if (!BT.err) BT.err = m; btSet('off'); });
+}
+
 const BTL = { off: 'Connect timer', connecting: 'Connecting…', search: 'Turn timer on', wait: 'Timer asleep', on: '' };
 function btRender() {
   const b = $('btBtn'), s = BT.st, bad = s === 'off' && BT.err && BT.err !== 'deny' ? 1 : 0;
   b.className = 'bt' + (s === 'on' ? ' on' : s === 'off' ? (bad || BT.err === 'deny' ? ' err' : '') : ' wait');
   b.querySelector('span').textContent = s === 'on' ? BT.name : BTL[s];
   b.title = s === 'on' ? BT.name + ' connected' : 'Bluetooth timer';
-  const win = !!(desk && desk.childProcess), web = !win && webOK(), can = win || web;
+  const nat = !!NATIVE, win = nat || !!(desk && desk.childProcess), web = !win && webOK(), can = win || web;
   const box = $('btSt'); box.className = 'btst' + (s === 'on' ? ' on' : s === 'off' ? (bad ? ' err' : '') : ' wait');
   box.querySelector('span').textContent = s === 'on' ? 'Connected to ' + BT.name + '. Your timer runs the solves now.'
     : s === 'connecting' ? 'Connecting…'
@@ -1768,7 +1787,11 @@ function btRender() {
     : can ? 'Not connected.' : STANDALONE ? 'This browser can’t use Bluetooth.' : 'Bluetooth can’t be used from this page here.';
   const er = $('btErr'); er.hidden = !BT.err || BT.err === 'deny';
   er.textContent = BT.err === 'deny' ? '' : BT.err;
-  $('btHow').innerHTML = (win ? [
+  $('btHow').innerHTML = (nat ? [
+      'Turn the timer on.',
+      'Press Connect. The app finds the timer through Windows’ own Bluetooth and remembers it for next time.',
+      'Inspection still starts with Space or a tap. The solve starts when you lift your hands off the timer and stops when you put them back.'
+    ] : win ? [
       'Turn the timer on.',
       'Press Connect. The first time, Claude asks you to give this app full access.',
       'Inspection still starts with Space or a tap. The solve starts when you lift your hands off the timer and stops when you put them back.'
@@ -1783,10 +1806,12 @@ function btRender() {
       'Install the desktop app (Windows), which talks to the timer through Windows’ own Bluetooth.',
       'Open the app, then Connect timer.'
     ]).map(x => '<li>' + esc(x) + '</li>').join('');
-  $('btNote').textContent = win ? 'Full access is used for one thing: the app saves a small listening script to the .cube-timer folder in your home folder and runs it with PowerShell. It only reads what the timer sends and never writes to it. Your timer is found again automatically next time.'
+  $('btNote').textContent = nat ? 'The desktop app talks to the timer directly through Windows’ Bluetooth, not through a browser. It only reads what the timer sends and never writes to it. If it doesn’t show up, make sure the timer isn’t connected to the GAN app on your phone.'
+    : win ? 'Full access is used for one thing: the app saves a small listening script to the .cube-timer folder in your home folder and runs it with PowerShell. It only reads what the timer sends and never writes to it. Your timer is found again automatically next time.'
     : web ? 'Uses your browser’s Bluetooth. If no timer shows up, make sure it is on and not connected to the GAN app on your phone.'
     : STANDALONE ? 'This browser has no Web Bluetooth (Firefox and Safari don’t support it). Everything else works here as usual.'
     : 'The timer needs Bluetooth, which this view doesn’t allow. Everything else works here as usual.';
+  $('btApp').hidden = nat;
   $('btGo').hidden = !(can && s === 'off');
   $('btOff').hidden = s === 'off';
   $('btPerm').hidden = !(win && BT.err === 'deny');
@@ -1864,6 +1889,8 @@ connect();
 use('downloads').then(d => { downloads = d; if (!d && !STANDALONE) $('expBtn').hidden = true; });
 if (STANDALONE) appSetup();
 desktopSetup();
+// desktop app: reconnect the timer by itself if it was used before
+if (NATIVE && /^[0-9A-Fa-f]{12}$/.test(String(LS.get('ct.gan', '')))) natConnect();
 }
 </script>
 </body>

@@ -6,6 +6,12 @@ A speedcubing timer for the 3x3, built to be as simple as csTimer but easier on 
 
 It runs in any modern browser and installs as an app (Chrome or Edge: the **Install app** button in the top bar, or the install icon in the address bar). Once it has been opened, it works offline.
 
+**Windows desktop app:** download it from [Releases](https://github.com/puseca25/cube-timer/releases/latest).
+- `Cube-timer-<version>-portable.exe` is one file: double-click it, nothing gets installed. Your solves are kept in a `Cube timer data` folder next to the exe, so the app and your times travel together (a USB stick, a synced folder).
+- `Cube-timer-<version>-x64.zip` is the same app unpacked; run `Cube timer.exe` inside it.
+- The desktop app talks to the GAN Smart Timer through **Windows' own Bluetooth**, with no browser involved, and works fully offline (fonts and scrambler are built in).
+- It isn't code-signed, so the first time Windows SmartScreen may say "Windows protected your PC": choose **More info → Run anyway**.
+
 ---
 
 ## Features
@@ -39,7 +45,8 @@ It runs in any modern browser and installs as an app (Chrome or Edge: the **Inst
 - Space or a tap still starts inspection, and inspection penalties still apply.
 - `Esc` throws away a solve in progress. If the timer disconnects mid-solve, the keyboard takes over so the solve isn't lost.
 - **Reconnects by itself** when the timer wakes up or comes back in range.
-- Works in **Chrome and Edge** on Windows, macOS, Android and ChromeOS. Firefox and Safari have no Web Bluetooth. In the Claude desktop app, a small Windows helper reaches Bluetooth instead.
+- Works in **Chrome and Edge** on Windows, macOS, Android and ChromeOS. Firefox and Safari have no Web Bluetooth.
+- In the **Windows desktop app**, a small native helper (`gan-bridge.exe`, 11 KB) talks to the timer through Windows' Bluetooth LE stack instead of the browser. It only listens and never writes to the timer. The same helper runs in the Claude desktop app.
 
 ### Results and statistics
 - **Current and best** single, **ao5, ao12 and ao100**, plus solve count and mean.
@@ -110,6 +117,11 @@ Press **Competition** to sit an official-style round:
 | `sw.js` | The service worker that makes the app work offline |
 | `manifest.webmanifest`, `icons/` | What makes it installable, with its icon |
 | `vendor/cube.js`, `vendor/solve.js` | The cubejs two-phase solver used for random-state scrambles (license in `vendor/LICENSE-cubejs.txt`) |
+| `desktop/` | The Windows desktop app (Electron): `main.js`, `preload.js`, and `bridge/` with the native Bluetooth helper's C# source |
+
+### Building the desktop app
+
+In `desktop/`, on Windows with Node.js: `npm ci`, then `npm run dist`. That copies the page in, bundles the fonts, compiles `gan-bridge.exe` with the C# compiler built into Windows, and writes the portable exe and the zip to `desktop/dist/`. Build from a short folder path (for example `C:\ct`): the installer tool used for the portable exe can't handle very long paths.
 
 ## Credits
 

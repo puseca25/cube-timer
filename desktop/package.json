@@ -1,0 +1,55 @@
+{
+    "name":  "cube-timer",
+    "productName":  "Cube timer",
+    "version":  "1.0.0",
+    "description":  "Cube timer: scrambles, inspection, competition simulator and GAN Smart Timer support.",
+    "author":  "puseca",
+    "license":  "MIT",
+    "main":  "main.js",
+    "private":  true,
+    "scripts":  {
+                    "sync":  "powershell -NoProfile -ExecutionPolicy Bypass -File sync-web.ps1",
+                    "bridge":  "powershell -NoProfile -ExecutionPolicy Bypass -File bridge/build.ps1",
+                    "start":  "electron .",
+                    "dist":  "npm run sync \u0026\u0026 npm run bridge \u0026\u0026 electron-builder --win portable zip --x64"
+                },
+    "build":  {
+                  "appId":  "com.puseca.cubetimer",
+                  "productName":  "Cube timer",
+                  "artifactName":  "Cube-timer-${version}-${arch}.${ext}",
+                  "files":  [
+                                "main.js",
+                                "preload.js",
+                                "web/**/*",
+                                "package.json"
+                            ],
+                  "extraResources":  [
+                                         {
+                                             "from":  "bin",
+                                             "to":  "bin",
+                                             "filter":  [
+                                                            "gan-bridge.exe"
+                                                        ]
+                                         }
+                                     ],
+                  "directories":  {
+                                      "output":  "dist",
+                                      "buildResources":  "build"
+                                  },
+                  "win":  {
+                              "icon":  "build/icon.png",
+                              "signAndEditExecutable":  true
+                          },
+                  "portable":  {
+                                   "artifactName":  "Cube-timer-${version}-portable.exe"
+                               },
+                  "compression":  "normal",
+                  "electronLanguages":  [
+                                            "en-US"
+                                        ]
+              },
+    "devDependencies":  {
+                            "electron":  "^45.8.1",
+                            "electron-builder":  "^26.18.0"
+                        }
+}
