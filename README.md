@@ -2,7 +2,7 @@
 
 A speedcubing timer for the 3x3, built to be as simple as csTimer but easier on the eyes: giant high-contrast digits, a yellow scramble band, and nothing on screen you don't need while solving.
 
-**Open it:** https://puseca25.github.io/cube-timer/
+**Open it:** https://puseca.com/timer/
 
 It runs in any modern browser and installs as an app (Chrome or Edge: the **Install app** button in the top bar, or the install icon in the address bar). Once it has been opened, it works offline.
 
