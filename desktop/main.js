@@ -18,6 +18,8 @@ if (portableDir) {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
+const updater = require('./updater');
+
 // app://cube-timer/ is a secure origin, so the page, its scramble worker and localStorage behave as on the website
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }
@@ -59,7 +61,7 @@ function send(ch, v) { if (win && !win.isDestroyed()) win.webContents.send(ch, v
 
 ipcMain.on('bt:start', (e, want) => startBridge(want));
 ipcMain.on('bt:stop', () => stopBridge());
-ipcMain.handle('app:info', () => ({ version: app.getVersion(), portable: !!portableDir, data: app.getPath('userData') }));
+ipcMain.handle('app:info', () => ({ version: app.getVersion(), web: updater.state().web, portable: !!portableDir, data: app.getPath('userData') }));
 ipcMain.on('app:openData', () => shell.openPath(app.getPath('userData')));
 
 function createWindow() {
@@ -82,15 +84,19 @@ app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  // the page comes from the newest downloaded update this app can run, else from the copy built in
+  updater.init(WEB);
   protocol.handle('app', req => {
-    const u = new URL(req.url);
+    const u = new URL(req.url), root = updater.root();
     let rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
-    const file = path.normalize(path.join(WEB, rel));
-    if (!file.startsWith(WEB + path.sep)) return new Response('Not found', { status: 404 });
+    const file = path.normalize(path.join(root, rel));
+    if (!file.startsWith(root + path.sep)) return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(file).toString());
   });
   createWindow();
+  updater.start(() => win);
 });
 
 app.on('window-all-closed', () => { stopBridge(); app.quit(); });
 app.on('before-quit', stopBridge);
+app.on('will-quit', () => updater.quitting());

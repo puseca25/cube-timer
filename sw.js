@@ -1,6 +1,7 @@
 // Cube timer: offline support.
 // The page itself is fetched fresh when online (so updates arrive) and served
-// from the cache when offline; everything else the app needs is cached on first use.
+// from the cache when offline; everything else the app needs is cached on first use,
+// served from the cache, and refreshed in the background each time it's used.
 const V = 'cube-timer-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/scrambler.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
@@ -28,6 +29,7 @@ self.addEventListener('fetch', e => {
       // the cached copy answers at once and a fresh one is fetched behind it, so a new scramble
       // engine or icon arrives by the next visit without the cache name having to change
       const fresh = fetch(req, { cache: 'no-cache' }).then(r => keep(req, r));
+      fresh.catch(() => {});   // offline: the cached copy (or the failure below) is the answer
       e.respondWith(caches.match(req).then(m => { if (m) { e.waitUntil(fresh.catch(() => {})); return m; } return fresh; }));
     }
     return;

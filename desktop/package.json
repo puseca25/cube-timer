@@ -1,7 +1,7 @@
 {
     "name":  "cube-timer",
     "productName":  "Cube timer",
-    "version":  "1.0.0",
+    "version":  "1.1.0",
     "description":  "Cube timer: scrambles, inspection, competition simulator and GAN Smart Timer support.",
     "author":  "puseca",
     "license":  "MIT",
@@ -19,6 +19,7 @@
                   "artifactName":  "Cube-timer-${version}-${arch}.${ext}",
                   "files":  [
                                 "main.js",
+                                "updater.js",
                                 "preload.js",
                                 "web/**/*",
                                 "package.json"

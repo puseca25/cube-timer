@@ -11,6 +11,7 @@ It runs in any modern browser and installs as an app (Chrome or Edge: the **Inst
 - `Cube-timer-<version>-x64.zip` is the same app unpacked; run `Cube timer.exe` inside it.
 - The desktop app talks to the GAN Smart Timer through **Windows' own Bluetooth**, with no browser involved, and works fully offline (fonts and scrambler are built in).
 - It isn't code-signed, so the first time Windows SmartScreen may say "Windows protected your PC": choose **More info → Run anyway**.
+- **It updates itself.** Every time it opens (and every 6 hours while it stays open) it checks for a new version and downloads it in the background. A small update to the timer usually applies within seconds of opening; a new version of the app itself shows **Restart to update** in the header, and if you carry on, it's in place the next time you open the app. **Settings → App updates** shows your version and has **Check now**. Version 1.0.0 doesn't update itself: download the latest version once by hand.
 
 ---
 
@@ -129,11 +130,18 @@ Press **Competition** to sit an official-style round:
 | `manifest.webmanifest`, `icons/` | What makes it installable, with its icon |
 | `vendor/scrambler.js` | The scramble engine, built from cubing.js (license in `vendor/LICENSE-cubing.md`) |
 | `scrambler/` | The scramble engine's source and build script: `npm ci`, then `npm run build` |
-| `desktop/` | The Windows desktop app (Electron): `main.js`, `preload.js`, and `bridge/` with the native Bluetooth helper's C# source |
+| `desktop/` | The Windows desktop app (Electron): `main.js`, `updater.js` (automatic updates), `preload.js`, `make-update.mjs` (builds the update feed), and `bridge/` with the native Bluetooth helper's C# source |
 
 ### Building the desktop app
 
 In `desktop/`, on Windows with Node.js: `npm ci`, then `npm run dist`. That copies the page in, bundles the fonts, compiles `gan-bridge.exe` with the C# compiler built into Windows, and writes the portable exe and the zip to `desktop/dist/`. Build from a short folder path (for example `C:\ct`): the installer tool used for the portable exe can't handle very long paths.
+
+### Releasing an update
+
+The desktop app reads `https://puseca.com/timer/desktop/update.json`. It lists the version, the SHA-256 and size of every file of the page, and (for a new app) the download links of the portable exe and the zip. The app only uses a file whose checksum matches.
+
+- **Page-only update** (timer, scrambles, competition, anything in `index.html` or `vendor/`): raise `version` in `desktop/package.json`, then in `desktop/` run `npm run sync` and `node make-update.mjs --notes "What changed"`. Copy what's in `desktop/update/` to `timer/desktop/` on the site and deploy it. Apps open within a few seconds of it, or at their next launch. It keeps the app part of the live feed, and the page says which app it needs (`minShell`), so an older app never loads a page it can't run.
+- **New app** (anything in `main.js`, `updater.js`, `preload.js`, the Bluetooth helper or Electron itself): raise `version`, run `npm run dist`, then `node make-update.mjs --shell --notes "What changed"`. Upload `dist/Cube-timer-<version>-portable.exe` and `dist/Cube-timer-<version>-x64.zip` to the GitHub release `v<version>` **first**, then deploy `desktop/update/` as above. A portable exe swaps itself for the new one when the app closes; the zip build copies the new files over its folder after it closes. If the app's folder can't be written to, it says so and points to the download page.
 
 ## Credits
 
