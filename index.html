@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube timer</title>
+<meta name="claude:search" content="A speedcubing timer for the 3x3 Rubik's cube with random-state scrambles, WCA-style 15 second inspection and a hold-to-start spacebar or touch timer. Solves sync across devices and can be imported from or exported to csTimer, with sessions, averages of 5, 12 and 100, and personal-best moments. A competition simulation runs an average-of-5 round with a judge calling inspection, a handwritten scorecard and a synthesized hall soundscape of crowd chatter, cube turning and applause. A GAN Smart Timer can be connected over Bluetooth so the physical stackmat-style timer runs each solve. High-contrast layout with a yellow scramble band, giant digits and a scramble preview net.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=JetBrains+Mono:wght@500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0f11);--ink:light-dark(#0d0d0f,#f3f3f0);--mut:light-dark(#585a60,#a4a6ac);
+--line:light-dark(#e3e3e6,#27292d);--panel:light-dark(#f4f4f3,#17181b);
+--band:light-dark(#ffd500,#f2cb00);--bink:#111113;
+--red:light-dark(#d4111f,#ff4b55);--green:light-dark(#00873c,#2fd672);--blue:light-dark(#1a55e0,#6f9dff);
+--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--num:"Inter Tight",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--mut)}
+button:focus-visible,select:focus-visible,input:focus-visible,.sw:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:600}
+[hidden]{display:none!important}
+
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,3vw)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-right:6px}
+.brand svg{width:28px;height:28px}
+.grow{flex:1}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:600;user-select:none}
+.sw input{appearance:none;width:34px;height:20px;border-radius:20px;background:var(--line);position:relative;margin:0;cursor:pointer;outline:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:left .15s}
+.sw input:checked{background:var(--ink)}
+.sw input:checked::after{left:17px}
+.sync{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:14px;padding:0 4px}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.sync.ok i{background:var(--green)}.sync.busy i{background:var(--band)}.sync.err i{background:var(--red)}
+
+#band{background:var(--band);color:var(--bink);display:flex;align-items:center;gap:20px;padding:14px max(16px,3vw)}
+#band .scr{flex:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#scr{margin:0;flex:1 1 420px;font:600 clamp(18px,2.3vw,28px)/1.35 var(--mono);word-spacing:.18em;letter-spacing:.01em}
+#scr.wait{font-family:Inter,sans-serif;font-weight:600;opacity:.75}
+#band button{background:transparent;border-color:rgba(0,0,0,.35);color:var(--bink)}
+#band button:hover{border-color:#000;background:rgba(0,0,0,.06)}
+#band button:focus-visible{outline-color:#000}
+#net{width:150px;height:113px;flex:none}
+
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:default;position:relative;min-height:0}
+#time{font:800 clamp(84px,15vw,230px)/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:color .08s}
+#time.hold{color:var(--red)}#time.ready{color:var(--green)}#time.insp{color:var(--ink)}#time.late{color:var(--red)}#time.pb{color:var(--blue)}
+#sub{color:var(--mut);font-size:17px;min-height:26px;text-align:center}
+.pen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pen button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quick{display:flex;gap:28px;font-size:18px;color:var(--mut)}
+.quick b{color:var(--ink);font:700 22px var(--num);font-variant-numeric:tabular-nums;margin-left:6px}
+#pb{background:var(--blue);color:#fff;border-radius:14px;padding:10px 18px;text-align:center;font-weight:700;font-size:18px;line-height:1.35}
+#pb small{display:block;font-weight:500;font-size:15px;opacity:.9}
+@media (prefers-reduced-motion:no-preference){#pb{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.stats{padding:18px 20px 8px}
+.stats table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.stats th{font-weight:500;color:var(--mut);text-align:right;font-size:14px;padding:4px 0}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.stats td{text-align:right;padding:6px 0;font:700 19px var(--num);border-top:1px solid var(--line)}
+.stats td:first-child{font:600 15px Inter,sans-serif;color:var(--mut)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;padding:6px 20px 12px;border-bottom:1px solid var(--line)}
+.meta b{color:var(--ink)}
+.list{overflow:auto;flex:1;min-height:0}
+.list table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.list th{position:sticky;top:0;background:var(--panel);font-weight:500;color:var(--mut);font-size:13px;text-align:right;padding:8px 20px 6px 0}
+.list th:first-child{text-align:left;padding-left:20px}
+.list td{padding:0;border-top:1px solid var(--line)}
+.list tr.r{cursor:pointer}
+.list tr.r:hover td{background:light-dark(#ececea,#1e2023)}
+.list td span{display:block;padding:9px 20px 9px 0;text-align:right;font:600 16px var(--num)}
+.list td:first-child span{text-align:left;padding-left:20px;color:var(--mut);font:500 14px Inter,sans-serif}
+.list td.p span{color:var(--mut)}
+.list td span.best{color:var(--blue)}
+#more{margin:12px 20px 20px}
+.empty{padding:28px 20px;color:var(--mut)}
+
+body.live header,body.live #band,body.live aside,body.live .pen,body.live .quick,body.live #pb{visibility:hidden}
+body.live #stage{cursor:none}
+
+dialog{border:none;border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:22px 24px 24px;display:grid;gap:18px}
+.dlg h2{margin:0;font-size:24px;line-height:1.1}
+.dlg h3{margin:0 0 6px;font-size:16px}
+.dlg p{margin:0;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row label{flex:1 1 180px}
+.field{display:grid;gap:6px}
+.field span{font-weight:600;font-size:15px}
+input[type=text]{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+.dlg hr{border:0;border-top:1px solid var(--line);margin:0}
+.big{font:800 64px/1 var(--num);font-variant-numeric:tabular-nums}
+.scrbox{font:600 17px/1.5 var(--mono);background:var(--panel);border-radius:10px;padding:12px 14px;word-spacing:.15em}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.keys kbd{font:600 13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 7px;justify-self:start}
+.slist{display:grid;gap:6px}
+.slist button{display:flex;justify-content:space-between;text-align:left;font-weight:600}
+.slist button[aria-current=true]{border-color:var(--ink);border-width:2px}
+.slist small{color:var(--mut);font-weight:500}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink);width:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
+#toast button{background:transparent;color:var(--bg);border-color:transparent;text-decoration:underline}
+
+/* competition */
+body.comp .prac-only,body:not(.comp) .comp-only{display:none!important}
+body:not(.sa) .sa-only{display:none!important}
+.dlg a{color:var(--blue)}
+#scrLbl{flex-basis:100%;margin:0;font-weight:700;font-size:15px}
+.judge{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:600}
+.judge b{background:var(--ink);color:var(--bg);border-radius:8px;padding:3px 10px;font-size:14px}
+#compCtl{justify-content:center;min-height:44px}
+.ccard{max-width:540px;width:100%;display:grid;gap:18px}
+.ccard h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0}
+.ccard p{margin:0;color:var(--mut);font-size:17px}
+.kick{font-weight:700;color:var(--ink)!important}
+.avgbig{font:800 clamp(56px,9vw,120px)/1 var(--num);font-variant-numeric:tabular-nums}
+.avgbig small{display:block;font:600 17px Inter,sans-serif;color:var(--mut);margin-bottom:6px}
+.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:32px}
+.paper{background:#fbfaf5;color:#1d1d1f;border-radius:6px;margin:18px 20px 8px;padding:16px 18px 18px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.18);font-size:14px}
+.paper .ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;border-bottom:2px solid #1d1d1f;padding-bottom:10px}
+.paper small{display:block;color:#66645e;font-size:13px}
+.paper b{font-size:15px}
+.paper .who{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid #cfccc2}
+.paper table{width:100%;border-collapse:collapse}
+.paper th{font-weight:600;color:#66645e;font-size:13px;text-align:left;padding:8px 4px 4px;border-bottom:1px solid #cfccc2}
+.paper td{border-bottom:1px solid #cfccc2;padding:0 4px;height:48px;vertical-align:middle}
+.paper td:first-child{width:28px;color:#66645e}
+.paper tr.now td{background:#fff1a8}
+.paper svg{width:58px;height:22px;display:block}
+.hand{font:600 30px/1 Caveat,"Segoe Print",cursive;color:#1f3fae}
+.hand.pend{opacity:.5}
+.paper .pf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px}
+@media (prefers-reduced-motion:no-preference){.ink{animation:write .7s steps(14) both}@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}}
+.hist{padding:8px 20px 24px}
+.hist h3{margin:10px 0 6px;font-size:16px}
+.hist .hr{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px;padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;align-items:baseline}
+.hist .hr b{font:700 17px var(--num)}
+.hist .hr span{text-align:right}
+.hist .hr .pbr{color:var(--blue)}
+.hist .hr.hd{color:var(--mut);font-size:13px;border-top:0}
+body.live #compCtl{visibility:hidden}
+/* bluetooth timer */
+.bt{display:flex;align-items:center;gap:8px}
+.bt i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.bt.on i{background:var(--green);border-color:var(--green)}
+.bt.wait i{background:var(--band);border-color:#b39500}
+.bt.err i{background:var(--red);border-color:var(--red)}
+.btst{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:14px 16px;font-weight:600}
+.btst i{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid var(--mut)}
+.btst.on i{background:var(--green);border-color:var(--green)}.btst.wait i{background:var(--band);border-color:#b39500}.btst.err i{background:var(--red);border-color:var(--red)}
+.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+.btErr{color:var(--red)!important;font-weight:600}
+#compSide{overflow:auto;flex:1;min-height:0}
+
+@media (max-width:980px){
+ body{display:block;height:auto}
+ main{display:block}
+ #stage{min-height:58vh}
+ aside{border-left:0;border-top:1px solid var(--line)}
+ .list{overflow:visible}
+ .list th{position:static}
+}
+@media (max-width:560px){
+ #net{width:104px;height:78px}
+ #band{gap:12px;align-items:flex-start}
+ .brand span,.sync span,.bt span{display:none}
+ header{gap:8px}
+ .sw{padding:0 10px}
+ #sessBtn,#setBtn{padding:0 12px}
+ .quick{gap:16px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="currentColor"/><g fill="#ffd500"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="11.75" y="4" width="6.5" height="6.5" rx="1.5" fill="#1a55e0"/><rect x="19.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="11.75" width="6.5" height="6.5" rx="1.5" fill="#00a651"/><rect x="11.75" y="11.75" width="6.5" height="6.5" rx="1.5" fill="#fff"/><rect x="19.5" y="11.75" width="6.5" height="6.5" rx="1.5" fill="#e0262f"/><rect x="4" y="19.5" width="6.5" height="6.5" rx="1.5" fill="#ff7a00"/><rect x="11.75" y="19.5" width="6.5" height="6.5" rx="1.5"/><rect x="19.5" y="19.5" width="6.5" height="6.5" rx="1.5" fill="#fff"/></g></svg><span>Cube timer</span></div>
+  <select id="sess" aria-label="Session" class="prac-only"></select>
+  <button id="sessBtn" type="button" class="prac-only">Sessions</button>
+  <span class="grow"></span>
+  <label class="sw prac-only"><input type="checkbox" id="inspT" checked> Inspection</label>
+  <label class="sw prac-only" title="Focus mode hides personal-best celebrations"><input type="checkbox" id="focusT"> Focus</label>
+  <span id="sync" class="sync" role="status"><i></i><span>Connecting</span></span>
+  <button id="instBtn" type="button" hidden>Install app</button>
+  <button id="btBtn" type="button" class="bt" aria-label="Bluetooth timer"><i></i><span>Connect timer</span></button>
+  <button id="compBtn" type="button" class="pri">Competition</button>
+  <button id="setBtn" type="button" class="prac-only">Settings</button>
+  <claude-share></claude-share>
+</header>
+
+<section id="band" aria-label="Scramble">
+  <div class="scr">
+    <p id="scrLbl" class="comp-only"></p>
+    <p id="scr" class="wait">Preparing random-state scrambles…</p>
+    <div class="row"><button id="nextS" type="button" class="prac-only">Next</button><button id="copyS" type="button">Copy</button></div>
+  </div>
+  <svg id="net" viewBox="-0.15 -0.15 12.3 9.3" role="img" aria-label="Scrambled cube preview"></svg>
+</section>
+
+<main>
+  <section id="stage" aria-label="Timer">
+    <div id="pb" hidden></div>
+    <div class="ccard comp-only" id="cIntro" hidden>
+      <h2 id="ciTitle">3x3 · First round</h2>
+      <p>Five attempts, scored as an average of 5 like an official round. A judge calls 8 and 12 seconds during inspection, the timer needs a 0.55 s hold like a stackmat, and once you sign a result it stays.</p>
+      <label class="field"><span>Hall noise</span><input type="range" id="cCrowd" min="0" max="100" step="5"></label>
+      <div class="row"><label class="sw"><input type="checkbox" id="cAnn"> Announcer</label><label class="sw"><input type="checkbox" id="cJudge"> Judge voice</label><label class="sw"><input type="checkbox" id="cWaits"> Waits between attempts</label></div>
+      <div class="row"><button type="button" class="pri" id="ciGo">Start round</button></div>
+    </div>
+    <div class="ccard comp-only" id="cDone" hidden>
+      <p id="cdKick" class="kick"></p>
+      <div id="cdAvg" class="avgbig"></div>
+      <p id="cdLine"></p>
+      <div class="row"><button type="button" class="pri" id="cdNext">Next round</button><button type="button" id="cdLeave">Back to practice</button></div>
+    </div>
+    <div id="judge" class="judge comp-only" hidden><b>Judge</b><span></span></div>
+    <div id="time" aria-live="off">0.00</div>
+    <div id="sub">Press space to inspect</div>
+    <div class="row comp-only" id="compCtl">
+      <div class="pen" id="cpen" hidden>
+        <button type="button" data-p="0" aria-pressed="false">OK</button>
+        <button type="button" data-p="2000" aria-pressed="false">+2</button>
+        <button type="button" data-p="-1" aria-pressed="false">DNF</button>
+      </div>
+      <button type="button" class="pri" id="cAct" hidden>Cube scrambled</button>
+    </div>
+    <div class="pen prac-only" id="pen" hidden>
+      <button type="button" data-p="0" aria-pressed="false">OK</button>
+      <button type="button" data-p="2000" aria-pressed="false">+2</button>
+      <button type="button" data-p="-1" aria-pressed="false">DNF</button>
+      <button type="button" id="delLast">Delete</button>
+    </div>
+    <div class="quick prac-only"><span>ao5<b id="qa5">–</b></span><span>ao12<b id="qa12">–</b></span></div>
+  </section>
+  <aside aria-label="Statistics">
+    <div class="comp-only" id="compSide">
+      <div class="paper" id="card"></div>
+      <div class="hist"><h3>Past rounds</h3><div id="hist"></div></div>
+    </div>
+    <div class="prac-only" id="prac" style="display:contents">
+    <div class="stats"><table><thead><tr><th></th><th>Current</th><th>Best</th></tr></thead><tbody id="statB"></tbody></table></div>
+    <div class="meta"><span>Solves <b id="mCount">0</b></span><span>Mean <b id="mMean">–</b></span></div>
+    <div class="list">
+      <table><thead><tr><th>#</th><th>Time</th><th>ao5</th><th>ao12</th></tr></thead><tbody id="listB"></tbody></table>
+      <div class="empty" id="empty">Your solves will appear here. Press space (or touch the timer) to start.</div>
+      <button id="more" type="button" hidden>Show more</button>
+    </div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="setD"><form method="dialog" class="dlg">
+  <h2>Settings</h2>
+  <div class="row">
+    <label class="field"><span>Hold to start</span><select id="holdSel"><option value="0">Instant</option><option value="300">0.3 seconds</option><option value="550">0.55 seconds</option></select></label>
+    <label class="field"><span>While solving, show</span><select id="showSel"><option value="full">Full time</option><option value="sec">Seconds only</option><option value="hide">Nothing</option></select></label>
+  </div>
+  <label class="sw" style="justify-self:start"><input type="checkbox" id="beepT"> Inspection beeps at 8 and 12 seconds</label>
+  <hr>
+  <div class="sa-only dlg" style="padding:0;gap:14px">
+    <div><h3>Sync across devices</h3><p>Solves are kept in this browser. To have them on your other computers and your phone, the app can keep them in a secret gist on your GitHub account.</p></div>
+    <div id="ghOff" style="display:grid;gap:12px">
+      <ol class="steps">
+        <li>Create a token with only the <b>gist</b> permission: <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Cube%20timer%20sync" target="_blank" rel="noopener">github.com/settings/tokens/new</a> (classic token, pick an expiry you like).</li>
+        <li>Paste it here and press Connect. Do the same on each device, with the same GitHub account.</li>
+      </ol>
+      <div class="row"><label class="field" style="flex:1 1 220px"><span>GitHub token</span><input type="password" id="ghTok" autocomplete="off" spellcheck="false"></label><button type="button" id="ghGo" style="align-self:end">Connect</button></div>
+      <p style="font-size:14px">The token stays in this browser and is only sent to GitHub. Anyone who can use this browser profile could read it, so use a token that can do nothing but gists.</p>
+    </div>
+    <div id="ghOn" hidden style="display:grid;gap:12px"><p id="ghWho"></p><div class="row"><button type="button" id="ghSync">Sync now</button><button type="button" id="ghOut">Turn off on this device</button></div></div>
+    <p id="ghMsg" role="status"></p>
+  </div>
+  <hr class="sa-only">
+  <div><h3>Import from csTimer</h3><p>In csTimer open Export, choose “Export to file”, then pick that file here. Each csTimer session becomes a session here; solves already imported are skipped.</p></div>
+  <input type="file" id="impF" accept=".txt,.json,application/json,text/plain">
+  <div id="impInfo" hidden></div>
+  <div class="prog" id="impProg" hidden><i></i></div>
+  <hr>
+  <div><h3>Export</h3><p>Saves every session in csTimer’s format, so it imports straight back into csTimer or here.</p></div>
+  <div class="row"><button type="button" id="expBtn">Download export</button><button type="button" id="expCopy">Copy export</button></div>
+  <hr>
+  <div><h3>Keys</h3></div>
+  <div class="keys">
+    <kbd>Space</kbd><span>Hold until green, release to start. Any key stops.</span>
+    <kbd>Esc</kbd><span>Cancel inspection</span>
+    <kbd>2</kbd><span>Toggle +2 on the last solve</span>
+    <kbd>D</kbd><span>Toggle DNF on the last solve</span>
+    <kbd>Delete</kbd><span>Delete the last solve (with undo)</span>
+    <kbd>N</kbd><span>Next scramble</span>
+  </div>
+  <p>With a Bluetooth timer connected, Space (or a tap) only starts inspection: the timer starts and stops the solve, and Esc throws away a solve in progress.</p>
+  <button class="pri" value="close">Done</button>
+</form></dialog>
+
+<dialog id="sessD"><form method="dialog" class="dlg">
+  <h2>Sessions</h2>
+  <div class="slist" id="sList"></div>
+  <div class="row"><label class="field" style="flex:1"><span>New session</span><input type="text" id="newName" placeholder="e.g. One-handed" maxlength="40"></label><button type="button" id="addSess" style="align-self:end">Add</button></div>
+  <hr>
+  <div class="row"><label class="field" style="flex:1"><span>Rename current session</span><input type="text" id="renName" maxlength="40"></label><button type="button" id="renSess" style="align-self:end">Rename</button></div>
+  <div class="row"><button type="button" id="delSess">Delete current session</button></div>
+  <button class="pri" value="close">Done</button>
+</form></dialog>
+
+<dialog id="solveD"><form method="dialog" class="dlg">
+  <p id="sdWhen"></p>
+  <div class="big" id="sdTime"></div>
+  <div class="scrbox" id="sdScr"></div>
+  <div class="pen" id="sdPen" style="justify-content:flex-start">
+    <button type="button" data-p="0">OK</button><button type="button" data-p="2000">+2</button><button type="button" data-p="-1">DNF</button><button type="button" id="sdDel">Delete</button>
+  </div>
+  <button class="pri" value="close">Close</button>
+</form></dialog>
+
+<dialog id="btD"><form method="dialog" class="dlg">
+  <h2>Bluetooth timer</h2>
+  <p>Made for the GAN Smart Timer. The timer itself times each solve to the millisecond and the result lands here the moment you stop it.</p>
+  <div class="btst" id="btSt"><i></i><span></span></div>
+  <p id="btErr" class="btErr" hidden></p>
+  <ol class="steps" id="btHow"></ol>
+  <div class="row"><button type="button" class="pri" id="btGo">Connect</button><button type="button" id="btOff" hidden>Disconnect</button><button type="button" id="btInst" hidden>Install app</button><button type="button" id="btPerm" hidden>Permissions</button></div>
+  <p id="btNote"></p>
+  <button value="close">Done</button>
+</form></dialog>
+
+<div id="toast" hidden><span id="tMsg"></span><button type="button" id="tBtn" hidden>Undo</button></div>
+
+<script type="text/plain" id="ganPs">
+# Cube timer: GAN Smart Timer bridge.
+# Finds a GAN Smart Timer over Bluetooth LE using Windows' own Bluetooth stack
+# and prints what the timer sends, one line at a time, for the Cube timer app:
+#   S            scanning for the timer
+#   F addr name  found it
+#   C addr name  connected and listening
+#   N hex        one packet from the timer's state characteristic
+#   D            disconnected (scanning starts again)
+#   E message    something went wrong
+# It only listens: it never writes anything to the timer.
+param([string]$Want = '0', [switch]$Probe)
+$ErrorActionPreference = 'Stop'
+$fw = [Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()
+$md = Join-Path $env:WINDIR 'System32\WinMetadata'
+$refs = @(
+  (Join-Path $md 'Windows.Devices.winmd'), (Join-Path $md 'Windows.Foundation.winmd'), (Join-Path $md 'Windows.Storage.winmd'),
+  (Join-Path $fw 'System.Runtime.dll'), (Join-Path $fw 'System.Runtime.WindowsRuntime.dll'), (Join-Path $fw 'System.Runtime.InteropServices.WindowsRuntime.dll'), (Join-Path $fw 'System.Threading.Tasks.dll')
+)
+$src = @'
+using System;
+using System.Threading;
+using Windows.Foundation;
+using Windows.Storage.Streams;
+using Windows.Devices.Bluetooth;
+using Windows.Devices.Bluetooth.Advertisement;
+using Windows.Devices.Bluetooth.GenericAttributeProfile;
+using Windows.Devices.Radios;
+
+public static class GanBridge {
+  static readonly Guid SVC = new Guid("0000fff0-0000-1000-8000-00805f9b34fb");
+  static readonly Guid STATE = new Guid("0000fff5-0000-1000-8000-00805f9b34fb");
+  static readonly object L = new object();
+  static void Out(string s) { lock (L) { Console.Out.WriteLine(s); Console.Out.Flush(); } }
+  static T W<T>(IAsyncOperation<T> op, int ms) {
+    var ev = new ManualResetEvent(false);
+    op.Completed = (o, s) => ev.Set();
+    if (!ev.WaitOne(ms)) { try { op.Cancel(); } catch (Exception) { } throw new TimeoutException("the timer did not answer in time"); }
+    if (op.Status == AsyncStatus.Error) throw new Exception(op.ErrorCode != null ? op.ErrorCode.Message : "failed");
+    if (op.Status != AsyncStatus.Completed) throw new Exception("cancelled");
+    return op.GetResults();
+  }
+  static string Hex(IBuffer b) {
+    var a = new byte[b.Length];
+    DataReader.FromBuffer(b).ReadBytes(a);
+    return BitConverter.ToString(a).Replace("-", "");
+  }
+  static string Msg(Exception e) {
+    while (e.InnerException != null) e = e.InnerException;
+    var m = (e.Message ?? "error").Split('\n')[0].Trim();
+    return m.Length > 160 ? m.Substring(0, 160) : m;
+  }
+  static string Clean(string s) { return (s ?? "").Replace(' ', '_').Replace('\r', '_').Replace('\n', '_'); }
+
+  public static void Run(ulong want, bool dbg) {
+    bool warned = false;
+    while (true) {
+      try {
+        var radios = W(Radio.GetRadiosAsync(), 5000);
+        bool any = false, on = false;
+        foreach (var r in radios) if (r.Kind == RadioKind.Bluetooth) { any = true; if (r.State == RadioState.On) on = true; }
+        if (!any) { Out("E nobt"); return; }
+        if (!on) { if (!warned) Out("E btoff"); warned = true; Thread.Sleep(3000); continue; }
+      } catch (Exception) { }
+      warned = false;
+      ulong addr = Scan(want, dbg);
+      if (dbg) return;
+      if (addr == 0) { Thread.Sleep(2000); continue; }
+      Session(addr);
+      Thread.Sleep(1500);
+    }
+  }
+
+  static ulong Scan(ulong want, bool dbg) {
+    Out("S");
+    var done = new ManualResetEvent(false);
+    ulong hit = 0; string nm = "";
+    var w = new BluetoothLEAdvertisementWatcher();
+    w.ScanningMode = BluetoothLEScanningMode.Active;
+    w.Received += (s, a) => {
+      string n = a.Advertisement.LocalName ?? "";
+      if (dbg && n.Length > 0) Out("A " + a.BluetoothAddress.ToString("X12") + " " + Clean(n));
+      if (hit != 0) return;
+      if ((want != 0 && a.BluetoothAddress == want) || n.StartsWith("GAN", StringComparison.OrdinalIgnoreCase)) {
+        hit = a.BluetoothAddress; nm = n; done.Set();
+      }
+    };
+    w.Stopped += (s, a) => { done.Set(); };
+    w.Start();
+    done.WaitOne(dbg ? 8000 : Timeout.Infinite);
+    var status = w.Status;
+    try { w.Stop(); } catch (Exception) { }
+    if (hit == 0 && status == BluetoothLEAdvertisementWatcherStatus.Aborted) { Out("E scan stopped"); Thread.Sleep(3000); }
+    if (hit != 0) Out("F " + hit.ToString("X12") + " " + Clean(nm));
+    return hit;
+  }
+
+  static void Session(ulong addr) {
+    BluetoothLEDevice dev = null; GattSession ses = null;
+    var gone = new ManualResetEvent(false);
+    try {
+      dev = W(BluetoothLEDevice.FromBluetoothAddressAsync(addr), 15000);
+      if (dev == null) throw new Exception("the timer was not found");
+      try { ses = W(GattSession.FromDeviceIdAsync(dev.BluetoothDeviceId), 10000); ses.MaintainConnection = true; } catch (Exception) { }
+      var sr = W(dev.GetGattServicesForUuidAsync(SVC, BluetoothCacheMode.Uncached), 20000);
+      if (sr.Status != GattCommunicationStatus.Success || sr.Services.Count == 0) throw new Exception("timer service: " + sr.Status);
+      var cr = W(sr.Services[0].GetCharacteristicsForUuidAsync(STATE, BluetoothCacheMode.Uncached), 15000);
+      if (cr.Status != GattCommunicationStatus.Success || cr.Characteristics.Count == 0) throw new Exception("timer state: " + cr.Status);
+      var ch = cr.Characteristics[0];
+      ch.ValueChanged += (s, a) => { Out("N " + Hex(a.CharacteristicValue)); };
+      var st = W(ch.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify), 15000);
+      if (st != GattCommunicationStatus.Success) throw new Exception("notifications: " + st);
+      dev.ConnectionStatusChanged += (s, a) => { if (s.ConnectionStatus == BluetoothConnectionStatus.Disconnected) gone.Set(); };
+      Out("C " + addr.ToString("X12") + " " + Clean(dev.Name));
+      while (true) {
+        gone.WaitOne(3000);
+        if (dev.ConnectionStatus == BluetoothConnectionStatus.Disconnected) {
+          Thread.Sleep(2000);
+          if (dev.ConnectionStatus == BluetoothConnectionStatus.Disconnected) break;
+        }
+        gone.Reset();
+        GC.KeepAlive(ch);
+      }
+    } catch (Exception e) { Out("E " + Msg(e)); }
+    Out("D");
+    try { if (ses != null) ses.Dispose(); } catch (Exception) { }
+    try { if (dev != null) dev.Dispose(); } catch (Exception) { }
+  }
+}
+'@
+try {
+  $cp = New-Object System.CodeDom.Compiler.CompilerParameters
+  $cp.GenerateInMemory = $true
+  [void]$cp.ReferencedAssemblies.Add('System.dll')
+  foreach ($r in $refs) { if (Test-Path $r) { [void]$cp.ReferencedAssemblies.Add($r) } }
+  $res = (New-Object Microsoft.CSharp.CSharpCodeProvider).CompileAssemblyFromSource($cp, $src)
+  if ($res.Errors.HasErrors) { throw ($res.Errors | Where-Object { -not $_.IsWarning } | Select-Object -First 1).ToString() }
+}
+catch { [Console]::Out.WriteLine('E compile: ' + ($_.Exception.Message -split "`n")[0]); exit 2 }
+[GanBridge]::Run([Convert]::ToUInt64($Want, 16), [bool]$Probe)
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const use = n => (window.claude && window.claude.use) ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
+// the same file runs as a Claude artifact and as a plain web page (GitHub Pages, or opened from disk)
+const STANDALONE = !(window.claude && window.claude.use);
+if (STANDALONE) document.body.classList.add('sa');
+
+/* ---------- formatting & stats ---------- */
+const fmt = ms => {
+  if (ms == null) return '–';
+  if (ms === Infinity) return 'DNF';
+  const cs = Math.floor(ms / 10), s = Math.floor(cs / 100), c = cs % 100, m = Math.floor(s / 60);
+  return (m ? m + ':' + String(s % 60).padStart(2, '0') : s) + '.' + String(c).padStart(2, '0');
+};
+const fmtAvg = ms => ms == null ? '–' : ms === Infinity ? 'DNF' : fmt(Math.round(ms / 10) * 10);
+const eff = s => s.p === -1 ? Infinity : s.t + (s.p > 0 ? s.p : 0);
+const label = s => s.p === -1 ? 'DNF' : s.p > 0 ? fmt(s.t + s.p) + '+' : fmt(s.t);
+const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+function avg(vals) {
+  const n = vals.length, k = Math.ceil(n * 0.05), v = vals.slice().sort(cmp);
+  if (v.filter(x => x === Infinity).length > k) return Infinity;
+  const mid = v.slice(k, n - k);
+  return mid.reduce((a, b) => a + b, 0) / mid.length;
+}
+function stats(list) {
+  const e = list.map(eff), n = e.length, out = { n, single: null, last: n ? e[n - 1] : null, cur: {}, best: {}, roll: {}, mean: null };
+  if (n) out.single = e.reduce((a, b) => b < a ? b : a, Infinity);
+  const ok = e.filter(x => x !== Infinity);
+  out.ok = ok.length;
+  if (ok.length) out.mean = ok.reduce((a, b) => a + b, 0) / ok.length;
+  for (const N of [5, 12, 100]) {
+    const r = new Array(n).fill(null);
+    let best = null;
+    for (let i = N - 1; i < n; i++) { r[i] = avg(e.slice(i - N + 1, i + 1)); if (best == null || r[i] < best) best = r[i]; }
+    out.roll[N] = r; out.best[N] = best; out.cur[N] = n >= N ? r[n - 1] : null;
+  }
+  return out;
+}
+
+/* ---------- state ---------- */
+const DEF = { sessions: [{ id: 's1', name: '3x3' }], cur: 's1', insp: true, hold: 300, show: 'full', beep: true, focus: false };
+const S = { set: { ...DEF }, chunks: {}, dirty: new Set(), gen: {}, where: {}, list: [], st: null, page: 1 };
+let dev = LS.get('ct.dev', null); if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 10); LS.set('ct.dev', dev); }
+let key = LS.get('ct.last', 'local');      // which account's local copy we are showing
+let db = null, uid = null, live = false, syncErr = '', mode = 'start';
+
+function loadLocal() {
+  const d = LS.get('ct.data.' + key, null);
+  if (d) {
+    S.set = { ...DEF, ...(d.set || {}) };
+    S.chunks = d.chunks || {};
+    S.dirty = new Set(d.dirty || []);
+  }
+}
+let saveT = 0;
+function saveLocal(now) {
+  clearTimeout(saveT);
+  const go = () => {
+    const full = { set: S.set, chunks: S.chunks, dirty: [...S.dirty] };
+    if (!LS.set('ct.data.' + key, full)) {           // too big for this browser: keep only unsynced work
+      const part = {}; for (const id of S.dirty) if (S.chunks[id]) part[id] = S.chunks[id];
+      LS.set('ct.data.' + key, { set: S.set, chunks: part, dirty: [...S.dirty] });
+    }
+  };
+  if (now) go(); else saveT = setTimeout(go, 300);
+}
+addEventListener('pagehide', () => saveLocal(true));
+
+function clean(s) {
+  if (!s || typeof s !== 'object') return null;
+  const t = Number(s.t), p = Number(s.p) || 0;
+  if (!isFinite(t) || t < 0) return null;
+  const o = { i: String(s.i || rid()), t: Math.round(t), p: p === -1 ? -1 : Math.max(0, p), s: String(s.s || ''), d: Number(s.d) || 0, ss: String(s.ss || 's1') };
+  if (s.c) o.c = String(s.c).slice(0, 500);
+  if (s.r) { o.r = String(s.r).slice(0, 40); o.a = Number(s.a) || 0; if (s.bl != null && isFinite(Number(s.bl))) o.bl = Number(s.bl); }
+  return o;
+}
+function rebuild() {
+  const all = []; S.where = {};
+  for (const [cid, c] of Object.entries(S.chunks)) for (const s of c.solves) { all.push(s); S.where[s.i] = cid; }
+  all.sort((a, b) => a.d - b.d);
+  S.all = all;
+  if (!S.set.sessions.length) S.set.sessions = [{ id: 's1', name: '3x3' }];
+  if (!S.set.sessions.some(x => x.id === S.set.cur)) S.set.cur = S.set.sessions[0].id;
+  S.list = all.filter(s => s.ss === S.set.cur);
+  S.st = stats(S.list);
+}
+
+/* ---------- cloud sync ---------- */
+const docPath = id => 'data/users/' + uid + '/' + id;
+function mark(id) { S.gen[id] = (S.gen[id] || 0) + 1; S.dirty.add(id); saveLocal(); pump(); syncUI(); }
+let setT = 0;
+function saveSettings() { saveLocal(); clearTimeout(setT); setT = setTimeout(() => mark('settings'), 500); }
+let pumping = false, retryT = 0;
+async function pump() {
+  if (pumping || !db || !uid) return;
+  pumping = true; syncUI();
+  try {
+    for (;;) {
+      const id = [...S.dirty].find(x => live || x !== 'settings');   // settings wait for the account's copy, so devices don't overwrite each other's sessions
+      if (!id) break;
+      const g = S.gen[id] || 0;
+      try {
+        const ref = db.doc(docPath(id));
+        if (id === 'settings') await ref.set({ ...S.set, v: 1 });
+        else if (S.chunks[id] && S.chunks[id].solves.length) await ref.set({ solves: S.chunks[id].solves, v: 1 });
+        else await ref.delete();
+        if ((S.gen[id] || 0) === g) S.dirty.delete(id);
+        syncErr = ''; saveLocal();
+      } catch (e) {
+        const c = e && e.code;
+        syncErr = c === 'quota_exceeded' ? 'Cloud storage full' : c === 'revoked' ? 'Sync stopped' : 'Offline';
+        if (c === 'invalid_argument') { syncErr = 'Sync refused'; S.dirty.delete(id); }
+        clearTimeout(retryT); if (c !== 'revoked') retryT = setTimeout(pump, 8000);
+        break;
+      }
+    }
+  } finally { pumping = false; syncUI(); }
+}
+function syncUI() {
+  const el = $('sync'), t = el.querySelector('span');
+  let cls = '', txt;
+  if (mode === 'start') txt = 'Connecting';
+  else if (mode === 'local') { txt = 'This device only'; cls = 'err'; }
+  else if (syncErr) { txt = syncErr + (S.dirty.size ? ' · will retry' : ''); cls = 'err'; }
+  else if (S.dirty.size || !live) { txt = live ? 'Saving' : 'Syncing'; cls = 'busy'; }
+  else { txt = 'Synced'; cls = 'ok'; }
+  el.className = 'sync ' + cls; t.textContent = txt;
+  el.title = mode === 'local'
+    ? (STANDALONE ? 'Solves are kept in this browser. Turn on GitHub sync in Settings to use them on your other devices.' : 'Sign in to Claude to sync solves across devices. Solves are kept in this browser for now.')
+    : STANDALONE ? 'Solves sync through a private gist on your GitHub account, to every device you connect.' : 'Solves are saved to your account and sync to every device you open this on.';
+}
+
+/* ---------- GitHub sync (the standalone copy) ----------
+   A plain web page has no Claude account, so solves sync through a secret
+   gist in the person's own GitHub account: one file per document, each device
+   writing only what it changed. GH.db() offers the slice of the Claude db
+   interface this page uses (doc().set/delete, collection().onSnapshot). */
+const GH_MARK = 'cube-timer.md';
+const GH = {
+  cfg() { const c = LS.get('ct.gh', null); return c && c.token && c.gist && c.login ? c : null; },
+  async api(path, opt, token) {
+    let r;
+    try {
+      r = await fetch('https://api.github.com' + path, {
+        method: (opt && opt.method) || 'GET', cache: 'no-store',
+        headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token }, opt && opt.body ? { 'Content-Type': 'application/json' } : {}),
+        body: opt && opt.body ? JSON.stringify(opt.body) : undefined
+      });
+    } catch { const e = new Error('offline'); e.code = 'offline'; throw e; }
+    if (!r.ok) {
+      const e = new Error('GitHub ' + r.status);
+      e.code = r.status === 401 ? 'revoked' : r.status === 422 ? 'invalid_argument' : r.status === 404 ? 'missing' : 'offline';
+      throw e;
+    }
+    return r.status === 204 ? null : r.json();
+  },
+  // finds this person's cube timer gist (or makes one) and remembers it
+  async link(token) {
+    const me = await GH.api('/user', null, token);
+    let gist = null;
+    for (let page = 1; page <= 10 && !gist; page++) {
+      const list = await GH.api('/gists?per_page=100&page=' + page, null, token);
+      gist = list.find(g => g.files && g.files[GH_MARK]) || null;
+      if (list.length < 100) break;
+    }
+    if (!gist) gist = await GH.api('/gists', { method: 'POST', body: {
+      description: 'Cube timer: synced solves (managed by the Cube timer app)', public: false,
+      files: { [GH_MARK]: { content: '# Cube timer data\n\nThe Cube timer app keeps your solves and settings in this secret gist so they sync between your devices. Editing these files by hand can break the sync.\n' } }
+    } }, token);
+    LS.set('ct.gh', { token, gist: gist.id, login: me.login });
+    return me.login;
+  },
+  db(c) {
+    let seen = '', busy = false, again = false, timer = 0, wrote = 0, writing = 0;
+    const subs = [];
+    const file = p => p.split('/').pop() + '.json';
+    const write = async files => {
+      writing++;
+      try {
+        const g = await GH.api('/gists/' + c.gist, { method: 'PATCH', body: { files } }, c.token);
+        if (g && g.updated_at && g.updated_at > seen) seen = g.updated_at;
+      } finally { writing--; wrote = performance.now(); }
+    };
+    const poll = async () => {
+      if (!subs.length) return;
+      if (busy) { again = true; return; }
+      busy = true;
+      try {
+        const t0 = performance.now();
+        const g = await GH.api('/gists/' + c.gist, null, c.token);
+        // a read that overlapped one of our own writes may predate it: read again rather than lose a solve
+        if (writing || t0 <= wrote) { again = true; return; }
+        if (seen && g.updated_at < seen) return;     // a copy older than our own last write: wait for a fresh one
+        seen = g.updated_at;
+        const docs = [];
+        for (const [name, f] of Object.entries(g.files || {})) {
+          if (!name.endsWith('.json')) continue;
+          let text = f.content;
+          if (f.truncated && f.raw_url) text = await fetch(f.raw_url, { cache: 'no-store' }).then(r => r.text());
+          let v; try { v = JSON.parse(text); } catch { continue; }
+          docs.push({ id: name.slice(0, -5), data: () => v });
+        }
+        const snap = { docs, metadata: { fromCache: !!g.truncated } };   // a cut-short file list must not delete anything
+        for (const [ok] of subs) ok(snap);
+      } catch (e) { for (const [, bad] of subs) bad && bad(e); }
+      finally { busy = false; if (again) { again = false; setTimeout(poll, 1500); } }
+    };
+    GH.poll = poll;
+    return {
+      doc: p => ({ set: v => write({ [file(p)]: { content: JSON.stringify(v) } }), delete: () => write({ [file(p)]: null }) }),
+      collection: () => ({
+        onSnapshot(ok, bad) {
+          subs.push([ok, bad]); poll();
+          clearInterval(timer); timer = setInterval(() => { if (document.visibilityState === 'visible') poll(); }, 30000);
+          addEventListener('focus', poll); addEventListener('online', () => { poll(); pump(); });
+          return () => {};
+        }
+      })
+    };
+  },
+  poll() {}
+};
+function ghRender() {
+  const c = GH.cfg();
+  $('ghOff').hidden = !!c; $('ghOn').hidden = !c;
+  if (c) $('ghWho').textContent = 'Syncing as ' + c.login + ' through a secret gist. Connect your other devices with a token from the same account.';
+}
+$('ghGo').addEventListener('click', async () => {
+  const tok = $('ghTok').value.trim(), msg = $('ghMsg');
+  if (!tok) { msg.textContent = 'Paste a token first.'; return; }
+  msg.textContent = 'Connecting…'; $('ghGo').disabled = true;
+  try {
+    const login = await GH.link(tok);
+    $('ghTok').value = ''; msg.textContent = 'Connected as ' + login + '. Loading your solves…';
+    setTimeout(() => location.reload(), 600);
+  } catch (e) {
+    msg.textContent = e.code === 'revoked' ? 'GitHub didn’t accept that token. Check you copied all of it and that it has the gist permission.'
+      : e.code === 'offline' ? 'Couldn’t reach GitHub. Check your connection and try again.'
+      : 'GitHub refused (' + e.message + '). Make sure the token has the gist permission.';
+  } finally { $('ghGo').disabled = false; }
+});
+$('ghSync').addEventListener('click', () => { GH.poll(); pump(); toast('Syncing…'); });
+$('ghOut').addEventListener('click', () => {
+  try { localStorage.removeItem('ct.gh'); } catch {}
+  toast('GitHub sync turned off on this device'); setTimeout(() => location.reload(), 600);
+});
+function onSnap(snap) {
+  const seen = new Set();
+  for (const d of snap.docs) {
+    seen.add(d.id);
+    const v = d.data() || {};
+    if (d.id === 'settings') {
+      const rs = Array.isArray(v.sessions) ? v.sessions.filter(x => x && x.id).map(x => ({ id: String(x.id), name: String(x.name || 'Session').slice(0, 40) })) : DEF.sessions;
+      if (!S.dirty.has('settings')) {
+        const n = { ...DEF, ...v }; delete n.v;
+        n.sessions = rs.length ? rs : DEF.sessions;
+        S.set = n;
+      } else for (const x of rs) if (!S.set.sessions.some(y => y.id === x.id)) S.set.sessions.push(x);
+    } else if (d.id.startsWith('c-') && !S.dirty.has(d.id)) {
+      S.chunks[d.id] = { solves: (Array.isArray(v.solves) ? v.solves : []).map(clean).filter(Boolean) };
+    }
+  }
+  if (!snap.metadata.fromCache) {
+    if (syncErr === 'Offline' || syncErr === 'Sync error') syncErr = '';
+    for (const id of Object.keys(S.chunks)) if (!seen.has(id) && !S.dirty.has(id)) delete S.chunks[id];
+    if (!seen.has('settings') && !S.dirty.has('settings')) mark('settings');
+    if (!live) { live = true; pump(); }
+    clearTimeout(loadT);
+  }
+  saveLocal(); rebuild(); renderAll(); syncUI();
+}
+let loadT = 0;
+async function connect() {
+  const user = await use('user');
+  db = await use('db');
+  uid = user ? await Promise.resolve(user.id()).catch(() => null) : null;
+  const gh = GH.cfg();
+  if ((!db || !uid) && gh) { db = GH.db(gh); uid = 'gh-' + gh.login; }
+  if (!db || !uid) { db = null; mode = 'local'; syncUI(); return; }
+  if (key !== uid) {                       // first time on this account here: carry local solves over
+    const prev = { set: S.set, chunks: S.chunks };
+    const had = Object.values(prev.chunks).some(c => c.solves.length);
+    key = uid; LS.set('ct.last', uid);
+    S.chunks = {}; S.dirty = new Set(); loadLocal();
+    if (had) { for (const [id, c] of Object.entries(prev.chunks)) { if (!S.chunks[id]) { S.chunks[id] = c; S.dirty.add(id); } } S.set = { ...prev.set }; S.dirty.add('settings'); }
+    rebuild(); renderAll();
+  }
+  mode = 'cloud'; syncUI();
+  loadT = setTimeout(() => { if (!live) { syncErr = 'Can’t reach sync yet'; syncUI(); } }, 10000);
+  db.collection('data/users/' + uid).onSnapshot(onSnap, e => { syncErr = e && e.code === 'revoked' ? 'Sync stopped' : e && e.code === 'offline' ? 'Offline' : 'Sync error'; clearTimeout(loadT); syncUI(); });
+  pump();
+}
+
+/* ---------- solve edits ---------- */
+function ownChunk() {
+  let k = LS.get('ct.k.' + dev, 0), id;
+  while (((S.chunks[id = 'c-' + dev + '-' + k] || {}).solves || []).length >= 400) k++;
+  LS.set('ct.k.' + dev, k);
+  return id;
+}
+function addSolve(t, p, o = {}) {
+  const before = S.st;
+  const s = { i: rid(), t, p, s: o.s != null ? o.s : (cur ? cur.s : ''), d: Date.now(), ss: o.ss || S.set.cur };
+  if (o.r) { s.r = o.r; s.a = o.a; if (o.bl != null) s.bl = o.bl; }
+  const id = ownChunk();
+  (S.chunks[id] = S.chunks[id] || { solves: [] }).solves.push(s);
+  rebuild(); mark(id);
+  if (!o.quiet) celebrate(before, S.st);
+  renderAll();
+}
+function setPen(sid, p) {
+  const cid = S.where[sid]; if (!cid) return;
+  const s = S.chunks[cid].solves.find(x => x.i === sid); if (!s || s.p === p) return;
+  s.p = p; rebuild(); mark(cid); renderAll();
+}
+let undo = null;
+function delSolve(sid) {
+  const cid = S.where[sid]; if (!cid) return;
+  const arr = S.chunks[cid].solves, k = arr.findIndex(x => x.i === sid);
+  if (k < 0) return;
+  const [s] = arr.splice(k, 1);
+  undo = { s, cid };
+  rebuild(); mark(cid); renderAll();
+  toast('Solve deleted', () => { if (!undo) return; (S.chunks[undo.cid] = S.chunks[undo.cid] || { solves: [] }).solves.push(undo.s); const c = undo.cid; undo = null; rebuild(); mark(c); renderAll(); });
+}
+let toastT = 0;
+function toast(msg, act) {
+  $('tMsg').textContent = msg; $('tBtn').hidden = !act; $('tBtn').onclick = () => { act && act(); $('toast').hidden = true; };
+  $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, act ? 7000 : 3500);
+}
+
+/* ---------- PB moments ---------- */
+function celebrate(a, b) {
+  $('pb').hidden = true; $('time').classList.remove('pb');
+  if (S.set.focus || !a || !b) return;
+  const lines = [];
+  if (a.single != null && b.single < a.single) lines.push(['single', b.single, a.single, fmt]);
+  for (const N of [5, 12, 100]) if (a.best[N] != null && b.best[N] < a.best[N]) lines.push(['ao' + N, b.best[N], a.best[N], fmtAvg]);
+  if (!lines.length) return;
+  $('pb').innerHTML = 'New best ' + lines.map(l => esc(l[0])).join(' + ') + '<small>' + lines.map(l => esc(l[0] + ' ' + l[3](l[1]) + ' (was ' + l[3](l[2]) + ')')).join(' · ') + '</small>';
+  $('pb').hidden = false; $('time').classList.add('pb');
+  tone([660, 880, 1320], .09);
+}
+
+/* ---------- audio ---------- */
+let ac = null;
+function audio() {
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {}); } catch { ac = null; }
+}
+function tone(freqs, gap) {
+  if (!ac || !S.set.beep) return;
+  freqs.forEach((f, k) => {
+    const t = ac.currentTime + k * (gap || .16), o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .14);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .2);
+  });
+}
+
+/* ---------- scrambles (random-state via two-phase solver in a worker) ---------- */
+const CDN = STANDALONE ? new URL('vendor/', location.href).href : 'https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/';
+const queue = [], waiting = [];
+let cur = null, gen = null, scrSrc = 'pending';
+function want() { while (gen && gen.pending + queue.length < 3) { gen.pending++; gen.ask(); } }
+function gotScr(x) { gen.pending--; if (waiting.length) waiting.shift()(x); else queue.push(x); want(); }
+function nextScr() { return queue.length ? Promise.resolve(queue.shift()).then(x => (want(), x)) : new Promise(r => { waiting.push(r); want(); }); }
+function randomMove() {
+  const F = 'URFDLB', M = ['', "'", '2'], out = []; let a = -1, b = -1;
+  while (out.length < 25) { const f = Math.floor(Math.random() * 6); if (f === a || (f % 3 === a % 3 && f % 3 === b % 3)) continue; b = a; a = f; out.push(F[f] + M[Math.floor(Math.random() * 3)]); }
+  return { s: out.join(' '), f: null };
+}
+function startScrambler() {
+  const code = "importScripts('" + CDN + "cube.js','" + CDN + "solve.js');Cube.initSolver();postMessage({ready:1});onmessage=function(){var c=Cube.random();postMessage({s:Cube.inverse(c.solve()),f:c.asString()})};";
+  let w, ok = false;
+  const fallback = () => {
+    if (ok) return; ok = true; try { w && w.terminate(); } catch {}
+    const load = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+    load(CDN + 'cube.js').then(() => load(CDN + 'solve.js')).then(() => {
+      setTimeout(() => {
+        window.Cube.initSolver(); scrSrc = 'rs';
+        gen = { pending: 0, ask() { setTimeout(() => { const c = window.Cube.random(); gotScr({ s: window.Cube.inverse(c.solve()), f: c.asString() }); }, 30); } };
+        want();
+      }, 50);
+    }).catch(() => { scrSrc = 'rm'; gen = { pending: 0, ask() { setTimeout(() => gotScr(randomMove()), 0); } }; want(); });
+  };
+  try {
+    w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    const t = setTimeout(fallback, 20000);
+    w.onmessage = e => {
+      if (e.data.ready) { if (ok) return; ok = true; clearTimeout(t); scrSrc = 'rs'; gen = { pending: 0, ask() { w.postMessage(1); } }; want(); return; }
+      gotScr(e.data);
+    };
+    w.onerror = () => { clearTimeout(t); fallback(); };
+  } catch { fallback(); }
+}
+async function newScramble() {
+  const x = await nextScr();
+  cur = x; showScr();
+}
+function showScr() {
+  const el = $('scr');
+  if (!cur) { el.className = 'wait'; el.textContent = 'Preparing random-state scrambles…'; return; }
+  el.className = ''; el.textContent = cur.s;
+  el.title = scrSrc === 'rm' ? 'Random-move scramble (the scramble engine could not load)' : 'Random-state scramble';
+  drawNet(cur.f);
+}
+const COL = { U: '#ffffff', R: '#e0262f', F: '#00a651', D: '#ffd500', L: '#ff7a00', B: '#1a55e0' };
+const OFF = { U: [3, 0], R: [6, 3], F: [3, 3], D: [3, 6], L: [0, 3], B: [9, 3] };
+function drawNet(f) {
+  const svg = $('net');
+  if (!f) { svg.innerHTML = ''; svg.style.visibility = 'hidden'; return; }
+  svg.style.visibility = '';
+  let h = '';
+  'URFDLB'.split('').forEach((face, fi) => {
+    const [ox, oy] = OFF[face];
+    for (let k = 0; k < 9; k++) {
+      const c = f[fi * 9 + k];
+      h += '<rect x="' + (ox + k % 3 + .06) + '" y="' + (oy + Math.floor(k / 3) + .06) + '" width=".88" height=".88" rx=".14" fill="' + (COL[c] || '#888') + '" stroke="#111113" stroke-width=".07"/>';
+    }
+  });
+  svg.innerHTML = h;
+}
+
+/* ---------- timer ---------- */
+let st = 'idle', hold = false, ready = false, holdT = 0, arm = false;
+let t0 = 0, i0 = 0, insPen = 0, raf = 0, beeped = 0;
+const TS = e => (e && e.timeStamp > 0 && Math.abs(performance.now() - e.timeStamp) < 2000) ? e.timeStamp : performance.now();
+const touchy = matchMedia('(pointer: coarse)').matches;
+function paint(cls) { const t = $('time'); t.className = cls || ''; }
+function idleText() {
+  if (C.on) { renderComp(); return; }
+  const last = S.list[S.list.length - 1];
+  $('time').textContent = last ? label(last) : '0.00';
+  if (btLive()) { $('sub').textContent = S.set.insp ? (touchy ? 'Tap to inspect, then use your timer' : 'Press space to inspect, then use your timer') : 'Put your hands on the timer'; return; }
+  $('sub').textContent = S.set.insp ? (touchy ? 'Tap to inspect' : 'Press space to inspect') : (touchy ? 'Touch and hold, release to start' : 'Hold space, release to start');
+}
+function setLive(on) { document.body.classList.toggle('live', on); }
+function down(ts) {
+  audio();
+  if (st === 'run' || arm) return;
+  if (hold && !(btLive() && st === 'idle')) return;   // hands already on the Bluetooth timer: Space may still start inspection
+  if (st === 'idle' && C.on && C.phase !== 'ready') return;
+  if (st === 'idle' && (C.on || S.set.insp)) { arm = true; return; }
+  if (btLive()) return;   // the Bluetooth timer starts the solve, not the keyboard
+  hold = true; ready = false; paint('hold');
+  $('pb').hidden = true; $('time').classList.remove('pb');
+  if (st === 'idle') { $('time').textContent = '0.00'; $('sub').textContent = 'Wait for green'; }
+  clearTimeout(holdT);
+  const hm = C.on ? 550 : S.set.hold;   // competition = stackmat-style 0.55 s hold
+  const go = () => { if (hold) { ready = true; paint('ready'); if (st === 'idle') $('sub').textContent = 'Release to start'; } };
+  if (hm > 0) holdT = setTimeout(go, hm); else go();
+}
+function up(ts) {
+  if (arm) { arm = false; startInsp(ts); return; }
+  if (!hold || btLive()) return;
+  hold = false; clearTimeout(holdT);
+  if (ready) { ready = false; start(ts); return; }
+  paint(st === 'insp' ? 'insp' : '');
+  if (st === 'idle') idleText();
+}
+function cancelHold() { hold = false; ready = false; arm = false; clearTimeout(holdT); paint(st === 'insp' ? 'insp' : ''); if (st === 'idle') idleText(); }
+function startInsp(ts) {
+  st = 'insp'; i0 = ts; beeped = 0; setLive(true); paint(hold ? (ready ? 'ready' : 'hold') : 'insp');
+  $('pb').hidden = true;
+  if (!hold) $('sub').textContent = btLive() ? 'Hands on the timer when you are ready' : touchy ? 'Touch and hold to start' : 'Hold space to start';
+  if (C.on) judgeCalls();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tickInsp);
+}
+function tickInsp() {
+  if (st !== 'insp') return;
+  const el = (performance.now() - i0) / 1000, t = $('time');
+  if (C.on) {          // like a real comp: no countdown on screen, the judge calls the time
+    t.textContent = '0.00';
+    if (!hold) $('sub').textContent = el < 15 ? 'Inspecting' : el < 17 ? 'Over 15 seconds: +2' : 'Over 17 seconds: DNF';
+  } else {
+    if (el >= 8 && beeped < 1) { beeped = 1; tone([880]); }
+    if (el >= 12 && beeped < 2) { beeped = 2; tone([880, 880]); }
+    t.textContent = el < 15 ? String(Math.ceil(15 - el)) : el < 17 ? '+2' : 'DNF';
+  }
+  if (!hold) paint(el >= 12 && !C.on ? 'late' : 'insp');
+  raf = requestAnimationFrame(tickInsp);
+}
+function cancelInsp() { st = 'idle'; clearJudge(); cancelAnimationFrame(raf); setLive(false); cancelHold(); paint(''); idleText(); }
+function start(ts) {
+  clearJudge();
+  if (st === 'insp') { const el = (ts - i0) / 1000; insPen = el > 17 ? -1 : el > 15 ? 2000 : 0; } else insPen = 0;
+  st = 'run'; t0 = ts; setLive(true); paint('');
+  $('sub').textContent = '';
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tickRun);
+}
+function tickRun() {
+  if (st !== 'run') return;
+  const ms = performance.now() - t0, m = S.set.show;
+  $('time').textContent = m === 'full' ? fmt(ms) : m === 'sec' ? String(Math.floor(ms / 1000)) : 'Solving';
+  raf = requestAnimationFrame(tickRun);
+}
+function cancelRun() { st = 'idle'; insPen = 0; cancelAnimationFrame(raf); setLive(false); cancelHold(); paint(''); idleText(); }
+function stop(ts, exact) {
+  const t = exact != null ? exact : Math.max(0, Math.floor(ts - t0));
+  st = 'idle'; cancelAnimationFrame(raf); setLive(false); paint('');
+  if (C.on) { compStop(t, insPen); insPen = 0; return; }
+  addSolve(t, insPen);
+  insPen = 0;
+  cur = null; newScramble();
+  if (!cur) showScr();
+}
+
+/* keyboard */
+const typing = e => e.target && e.target.closest && e.target.closest('input,select,textarea');
+let swKey = null, swPtr = false, pDown = false;
+addEventListener('keydown', e => {
+  if (st === 'run') {
+    e.preventDefault();
+    if (btLive()) { if (e.key === 'Escape') { cancelRun(); toast('Solve thrown away'); } return; }
+    stop(TS(e)); swKey = e.code; return;
+  }
+  if (document.querySelector('dialog[open]') || typing(e)) return;
+  if (e.code === 'Space') {
+    e.preventDefault(); if (e.repeat) return;
+    if (C.on && st === 'idle' && C.phase !== 'ready') { compAction(); return; }
+    down(TS(e)); return;
+  }
+  if (e.key === 'Escape' && st === 'insp') { e.preventDefault(); cancelInsp(); return; }
+  if (st !== 'idle' || hold || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (C.on) {
+    if (C.phase === 'sign' && e.key === '2') setPend(C.pend.p === 2000 ? 0 : 2000);
+    else if (C.phase === 'sign' && (e.key === 'd' || e.key === 'D')) setPend(C.pend.p === -1 ? 0 : -1);
+    return;
+  }
+  const last = S.list[S.list.length - 1];
+  if (e.key === '2' && last) setPen(last.i, last.p === 2000 ? 0 : 2000);
+  else if ((e.key === 'd' || e.key === 'D') && last) setPen(last.i, last.p === -1 ? 0 : -1);
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && last) delSolve(last.i);
+  else if (e.key === 'n' || e.key === 'N') newScramble();
+});
+addEventListener('keyup', e => {
+  if (swKey) { const k = swKey; swKey = null; if (k === e.code || e.code === 'Space') { e.preventDefault(); return; } }
+  if (e.code === 'Space' && !typing(e) && !document.querySelector('dialog[open]')) { e.preventDefault(); up(TS(e)); }
+});
+addEventListener('blur', () => { swKey = null; if (st !== 'run') cancelHold(); });
+
+/* touch / mouse on the timer */
+const stage = $('stage');
+document.addEventListener('pointerdown', e => { if (st === 'run' && !btLive()) { e.preventDefault(); e.stopPropagation(); stop(TS(e)); swPtr = true; } }, true);
+stage.addEventListener('pointerdown', e => {
+  if (e.button > 0 || e.target.closest('button,a,select,input')) return;
+  e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch {}
+  pDown = true; down(TS(e));
+});
+document.addEventListener('pointerup', e => {
+  if (swPtr) { swPtr = false; return; }
+  if (pDown) { pDown = false; up(TS(e)); }
+});
+document.addEventListener('pointercancel', () => { swPtr = false; if (pDown) { pDown = false; cancelHold(); } });
+stage.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- rendering ---------- */
+function renderAll() {
+  // sessions
+  const counts = {}; for (const s of S.all) counts[s.ss] = (counts[s.ss] || 0) + 1;
+  $('sess').innerHTML = S.set.sessions.map(x => '<option value="' + esc(x.id) + '"' + (x.id === S.set.cur ? ' selected' : '') + '>' + esc(x.name) + ' (' + (counts[x.id] || 0) + ')</option>').join('');
+  $('inspT').checked = !!S.set.insp; $('focusT').checked = !!S.set.focus;
+  const st_ = S.st, L = S.list;
+  // stats
+  const rows = [['Single', st_.last, st_.single, fmt], ['ao5', st_.cur[5], st_.best[5], fmtAvg], ['ao12', st_.cur[12], st_.best[12], fmtAvg], ['ao100', st_.cur[100], st_.best[100], fmtAvg]];
+  $('statB').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[3](r[1]) + '</td><td>' + r[3](r[2]) + '</td></tr>').join('');
+  $('mCount').textContent = st_.ok === st_.n ? String(st_.n) : st_.ok + '/' + st_.n;
+  $('mMean').textContent = fmtAvg(st_.mean);
+  $('qa5').textContent = fmtAvg(st_.cur[5]); $('qa12').textContent = fmtAvg(st_.cur[12]);
+  // list (newest first)
+  const show = Math.min(L.length, S.page * 100);
+  let h = '';
+  for (let k = L.length - 1; k >= L.length - show; k--) {
+    const s = L[k], a5 = st_.roll[5][k], a12 = st_.roll[12][k];
+    const isBest = eff(s) === st_.single && s.p !== -1;
+    h += '<tr class="r" data-i="' + esc(s.i) + '"><td><span>' + (k + 1) + '</span></td><td' + (s.p ? ' class="p"' : '') + '><span' + (isBest ? ' class="best"' : '') + '>' + esc(label(s)) + '</span></td><td><span' + (a5 != null && a5 === st_.best[5] ? ' class="best"' : '') + '>' + fmtAvg(a5) + '</span></td><td><span' + (a12 != null && a12 === st_.best[12] ? ' class="best"' : '') + '>' + fmtAvg(a12) + '</span></td></tr>';
+  }
+  $('listB').innerHTML = h;
+  $('empty').hidden = L.length > 0;
+  $('more').hidden = show >= L.length;
+  // timer area
+  const last = L[L.length - 1];
+  $('pen').hidden = !last;
+  if (last) for (const b of $('pen').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', String(Number(b.dataset.p) === (last.p > 0 ? 2000 : last.p)));
+  if (st === 'idle' && !hold && !arm) idleText();
+  if (solveOpen) fillSolve();
+  renderComp();
+}
+
+/* ---------- controls ---------- */
+const blurAfter = el => el.addEventListener('click', () => setTimeout(() => el.blur && el.blur(), 0));
+document.querySelectorAll('button').forEach(blurAfter);
+$('sess').addEventListener('change', e => { S.set.cur = e.target.value; S.page = 1; e.target.blur(); $('pb').hidden = true; rebuild(); renderAll(); saveSettings(); });
+$('inspT').addEventListener('change', e => { S.set.insp = e.target.checked; e.target.blur(); saveSettings(); renderAll(); });
+$('focusT').addEventListener('change', e => { S.set.focus = e.target.checked; e.target.blur(); if (S.set.focus) { $('pb').hidden = true; $('time').classList.remove('pb'); } saveSettings(); });
+$('pen').addEventListener('click', e => {
+  const last = S.list[S.list.length - 1]; if (!last) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'delLast') delSolve(last.i); else setPen(last.i, Number(b.dataset.p));
+});
+$('nextS').addEventListener('click', () => newScramble());
+$('copyS').addEventListener('click', () => { if (cur) navigator.clipboard.writeText(cur.s).then(() => toast('Scramble copied'), () => toast('Copy was blocked here')); });
+$('more').addEventListener('click', () => { S.page++; renderAll(); });
+
+let solveOpen = null;
+function fillSolve() {
+  const s = S.all.find(x => x.i === solveOpen);
+  if (!s) { $('solveD').close(); return; }
+  const k = S.list.indexOf(s);
+  $('sdWhen').textContent = 'Solve ' + (k + 1) + ' · ' + new Date(s.d).toLocaleString();
+  $('sdTime').textContent = label(s);
+  $('sdScr').textContent = s.s || 'No scramble recorded';
+  for (const b of $('sdPen').querySelectorAll('[data-p]')) b.classList.toggle('pri', Number(b.dataset.p) === (s.p > 0 ? 2000 : s.p));
+}
+$('listB').addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (!r) return; solveOpen = r.dataset.i; fillSolve(); $('solveD').showModal(); });
+$('sdPen').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !solveOpen) return;
+  if (b.id === 'sdDel') { const id = solveOpen; $('solveD').close(); delSolve(id); } else setPen(solveOpen, Number(b.dataset.p));
+});
+$('solveD').addEventListener('close', () => solveOpen = null);
+
+/* settings */
+$('setBtn').addEventListener('click', () => {
+  $('holdSel').value = String(S.set.hold); $('showSel').value = S.set.show; $('beepT').checked = !!S.set.beep;
+  $('setD').showModal();
+});
+$('holdSel').addEventListener('change', e => { S.set.hold = Number(e.target.value); saveSettings(); });
+$('showSel').addEventListener('change', e => { S.set.show = e.target.value; saveSettings(); });
+$('beepT').addEventListener('change', e => { S.set.beep = e.target.checked; saveSettings(); });
+
+/* sessions */
+function renderSessD() {
+  const counts = {}; for (const s of S.all) counts[s.ss] = (counts[s.ss] || 0) + 1;
+  $('sList').innerHTML = S.set.sessions.map(x => '<button type="button" data-id="' + esc(x.id) + '" aria-current="' + (x.id === S.set.cur) + '"><span>' + esc(x.name) + '</span><small>' + (counts[x.id] || 0) + ' solves</small></button>').join('');
+  $('renName').value = (S.set.sessions.find(x => x.id === S.set.cur) || {}).name || '';
+  $('delSess').textContent = 'Delete current session'; delArm = false;
+}
+let delArm = false;
+$('sessBtn').addEventListener('click', () => { renderSessD(); $('sessD').showModal(); });
+$('sList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; S.set.cur = b.dataset.id; S.page = 1; rebuild(); renderAll(); renderSessD(); saveSettings(); });
+$('addSess').addEventListener('click', () => {
+  const n = $('newName').value.trim(); if (!n) { $('newName').focus(); return; }
+  const id = 's' + rid(); S.set.sessions.push({ id, name: n.slice(0, 40) }); S.set.cur = id; $('newName').value = '';
+  rebuild(); renderAll(); renderSessD(); saveSettings();
+});
+$('renSess').addEventListener('click', () => {
+  const n = $('renName').value.trim(); const x = S.set.sessions.find(x => x.id === S.set.cur); if (!n || !x) return;
+  x.name = n.slice(0, 40); renderAll(); renderSessD(); saveSettings();
+});
+$('delSess').addEventListener('click', () => {
+  const x = S.set.sessions.find(x => x.id === S.set.cur); if (!x) return;
+  const n = S.list.length;
+  if (!delArm && n) { delArm = true; $('delSess').textContent = 'Delete “' + x.name + '” and its ' + n + ' solves? Click again'; return; }
+  for (const [cid, c] of Object.entries(S.chunks)) { const before = c.solves.length; c.solves = c.solves.filter(s => s.ss !== x.id); if (c.solves.length !== before) mark(cid); }
+  S.set.sessions = S.set.sessions.filter(y => y.id !== x.id);
+  if (!S.set.sessions.length) S.set.sessions = [{ id: 's' + rid(), name: '3x3' }];
+  S.set.cur = S.set.sessions[0].id;
+  rebuild(); renderAll(); renderSessD(); saveSettings(); toast('Session deleted');
+});
+
+/* import (csTimer format) */
+let pending = null;
+function parseImport(text) {
+  const o = JSON.parse(text);
+  let names = {};
+  try { const p = o.properties || {}; const sd = typeof p.sessionData === 'string' ? JSON.parse(p.sessionData) : (p.sessionData || {}); for (const k in sd) if (sd[k] && sd[k].name != null) names[k] = String(sd[k].name); } catch {}
+  const out = [];
+  for (const k of Object.keys(o)) {
+    const m = /^session(\d+)$/.exec(k); if (!m) continue;
+    let arr = o[k]; if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch { continue; } }
+    if (!Array.isArray(arr) || !arr.length) continue;
+    const solves = [];
+    for (const r of arr) {
+      if (!Array.isArray(r) || !Array.isArray(r[0])) continue;
+      const pen = Number(r[0][0]), t = Number(r[0][1]);
+      if (!isFinite(t) || t < 0) continue;
+      solves.push({ t: Math.round(t), p: pen === -1 ? -1 : Math.max(0, pen || 0), s: String(r[1] || ''), c: r[2] ? String(r[2]).slice(0, 500) : undefined, d: Number(r[3]) > 0 ? Number(r[3]) * 1000 : 0 });
+    }
+    if (solves.length) out.push({ name: names[m[1]] || ('Session ' + m[1]), solves, n: Number(m[1]) });
+  }
+  return out.sort((a, b) => a.n - b.n);
+}
+$('impF').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const info = $('impInfo'); info.hidden = false;
+  try {
+    pending = parseImport(await f.text());
+    if (!pending.length) throw 0;
+    const total = pending.reduce((a, x) => a + x.solves.length, 0);
+    info.innerHTML = '<p>' + esc(total.toLocaleString()) + ' solves in ' + pending.length + ' session' + (pending.length > 1 ? 's' : '') + ': ' + pending.map(x => esc(x.name) + ' (' + x.solves.length + ')').join(', ') + '</p><div class="row" style="margin-top:10px"><button type="button" class="pri" id="impGo">Import</button></div>';
+    $('impGo').onclick = doImport;
+  } catch { pending = null; info.innerHTML = '<p>That file isn’t a csTimer export. In csTimer: Export → Export to file.</p>'; }
+});
+async function doImport() {
+  if (!pending) return;
+  const seen = new Set(S.all.map(s => s.d + '|' + s.t + '|' + s.s));
+  const bar = $('impProg'); bar.hidden = false;
+  let added = 0, k = 0, cid = null;
+  const tag = 'c-i' + Math.random().toString(36).slice(2, 8) + '-';
+  const touched = [];
+  let firstId = null;
+  for (const sess of pending) {
+    let x = S.set.sessions.find(y => y.name === sess.name.slice(0, 40));
+    if (!x) { x = { id: 's' + rid(), name: sess.name.slice(0, 40) }; S.set.sessions.push(x); }
+    if (!firstId) firstId = x.id;
+    let d0 = Date.now() - sess.solves.length * 1000;
+    for (const s of sess.solves) {
+      const d = s.d || (d0 += 1000);
+      const key_ = d + '|' + s.t + '|' + s.s; if (seen.has(key_)) continue; seen.add(key_);
+      if (!cid || S.chunks[cid].solves.length >= 400) { cid = tag + (k++); S.chunks[cid] = { solves: [] }; touched.push(cid); }
+      const o = { i: rid() + added.toString(36), t: s.t, p: s.p, s: s.s, d, ss: x.id }; if (s.c) o.c = s.c;
+      S.chunks[cid].solves.push(o); added++;
+    }
+  }
+  if (firstId && added) S.set.cur = firstId;
+  rebuild(); renderAll(); saveSettings();
+  touched.forEach(mark);
+  const tick = () => { const left = touched.filter(id => S.dirty.has(id)).length; bar.firstChild.style.width = (touched.length ? (1 - left / touched.length) * 100 : 100) + '%'; if (left && db) setTimeout(tick, 300); };
+  tick();
+  $('impInfo').innerHTML = '<p>Imported ' + esc(added.toLocaleString()) + ' solves' + (db ? '. Uploading to your account…' : '.') + '</p>';
+  pending = null; $('impF').value = '';
+  toast('Imported ' + added.toLocaleString() + ' solves');
+}
+
+/* export (csTimer format) */
+function exportText() {
+  const o = {}, sd = {};
+  S.set.sessions.forEach((x, k) => {
+    o['session' + (k + 1)] = S.all.filter(s => s.ss === x.id).map(s => [[s.p === -1 ? -1 : (s.p || 0), s.t], s.s, s.c || '', Math.floor(s.d / 1000)]);
+    sd[k + 1] = { name: x.name, opt: {}, rank: k + 1 };
+  });
+  o.properties = { sessionData: JSON.stringify(sd) };
+  return JSON.stringify(o);
+}
+let downloads = null;
+$('expBtn').addEventListener('click', async () => {
+  const d = new Date(), name = 'cube-timer-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.txt';
+  if (!downloads && STANDALONE) {      // a plain web page can save the file itself
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], { type: 'text/plain' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Export saved'); return;
+  }
+  if (!downloads) { toast('Downloads aren’t available here: use Copy export'); return; }
+  try { await downloads.save({ filename: name, data: exportText() }); toast('Export saved'); }
+  catch (e) { if (!e || e.code !== 'declined') toast('Couldn’t save the file: try Copy export'); }
+});
+$('expCopy').addEventListener('click', () => navigator.clipboard.writeText(exportText()).then(() => toast('Export copied: paste it into csTimer’s import box'), () => toast('Copy was blocked here')));
+
+/* ---------- competition simulation ---------- */
+const DEFC = { crowd: 55, ann: true, judge: true, waits: true };
+const CO = () => (S.set.comp && typeof S.set.comp === 'object') ? Object.assign(S.set.comp, { ...DEFC, ...S.set.comp }) : (S.set.comp = { ...DEFC });
+const ROUNDS = ['First round', 'Second round', 'Semi-final', 'Final'];
+const JUDGES = ['AK', 'MR', 'JT', 'LS', 'DW', 'EP', 'NB', 'CH', 'RV', 'TO', 'GM', 'SY'];
+const C = { on: false, phase: 'intro', r: null, att: 0, res: [], pend: null, bl: null, blN: '', group: 1, round: '', judge: '', signAt: 0, timers: [], jt: [], inkRow: 0, inkAt: 0, sum: null };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function compRounds() {
+  const m = new Map();
+  for (const s of S.all) if (s.ss === 'comp' && s.r) { if (!m.has(s.r)) m.set(s.r, []); m.get(s.r).push(s); }
+  return [...m.entries()].map(([r, a]) => {
+    a.sort((x, y) => (x.a || 0) - (y.a || 0));
+    const e = a.map(eff);
+    return { r, d: a[0].d, sol: a, avg: a.length >= 5 ? avg(e.slice(0, 5)) : null, best: e.reduce((p, q) => q < p ? q : p, Infinity), bl: a[0].bl };
+  }).sort((x, y) => y.d - x.d);
+}
+function nameRound() {
+  const today = new Date().toDateString();
+  const n = compRounds().filter(x => new Date(x.d).toDateString() === today && x.avg != null).length;
+  C.round = ROUNDS[n % ROUNDS.length]; C.group = 1 + Math.floor(Math.random() * 8);
+}
+function enterComp() {
+  audio();
+  if (!S.set.sessions.some(x => x.id === 'comp')) { S.set.sessions.push({ id: 'comp', name: 'Competition' }); saveSettings(); }
+  C.on = true; C.phase = 'intro'; C.res = []; C.pend = null; nameRound();
+  $('pb').hidden = true;
+  Hall.start();
+  renderAll();
+}
+function leaveComp() {
+  if (st === 'insp') cancelInsp();
+  C.on = false; C.timers.forEach(clearTimeout); C.timers = []; clearJudge();
+  Hall.stop(); stopVoice();
+  cancelHold(); cur = null; showScr(); newScramble();
+  renderAll();
+}
+function startRound() {
+  audio(); Hall.start();
+  const pid = S.set.cur !== 'comp' ? S.set.cur : (S.set.sessions.find(x => x.id !== 'comp') || {}).id;
+  const ps = stats(S.all.filter(s => s.ss === pid));
+  const ok = v => v != null && v !== Infinity;
+  if (ok(ps.cur[12])) { C.bl = Math.round(ps.cur[12]); C.blN = 'ao12'; } else if (ok(ps.cur[5])) { C.bl = Math.round(ps.cur[5]); C.blN = 'ao5'; } else { C.bl = null; C.blN = ''; }
+  C.r = 'r' + rid(); C.att = 1; C.res = []; C.pend = null; C.sum = null; C.judge = pick(JUDGES);
+  say('ann', 'Group ' + C.group + ' for three by three, ' + C.round.toLowerCase() + ', please make your way to the competitor area.');
+  toWait(CO().waits ? 4000 : 0);
+}
+function toWait(ms) {
+  C.phase = 'wait'; cur = null;
+  const got = newScramble();
+  renderComp();
+  Promise.all([got, new Promise(r => C.timers.push(setTimeout(r, ms)))]).then(() => {
+    if (!C.on || C.phase !== 'wait') return;
+    C.phase = 'scr'; renderComp();
+  });
+}
+function compAction() {
+  if (C.phase === 'intro') startRound();
+  else if (C.phase === 'scr') {
+    C.phase = 'ready'; say('judge', 'Are you ready?', true); renderComp();
+    if (btLive() && st === 'idle') startInsp(performance.now());   // with a timer, one press goes straight into inspection
+  }
+  else if (C.phase === 'sign') { if (performance.now() - C.signAt > 700) sign(); }
+  else if (C.phase === 'done') { nameRound(); startRound(); }
+}
+function compStop(t, p) {
+  C.pend = { t, p, s: cur ? cur.s : '' };
+  C.phase = 'sign'; C.signAt = performance.now(); C.inkRow = C.att; C.inkAt = Date.now();
+  renderComp();
+}
+function setPend(p) { if (C.pend) { C.pend.p = p; renderComp(); } }
+function sign() {
+  const P = C.pend; if (!P) return;
+  C.res.push(P); C.pend = null;
+  addSolve(P.t, P.p, { ss: 'comp', r: C.r, a: C.att, bl: C.bl, s: P.s, quiet: true });
+  if (C.att >= 5) { finish(); return; }
+  C.att++;
+  toWait(CO().waits ? 2500 + Math.random() * 5500 : 0);
+}
+function finish() {
+  C.phase = 'done';
+  const e = C.res.map(eff), a = avg(e), best = e.reduce((p, q) => q < p ? q : p, Infinity);
+  const prev = compRounds().filter(x => x.r !== C.r && x.avg != null && x.avg !== Infinity).map(x => x.avg);
+  const pb = a !== Infinity && prev.length > 0 && a < Math.min(...prev);
+  const beat = a !== Infinity && C.bl != null && a < C.bl;
+  C.sum = { a, best, pb, beat, first: !prev.length };
+  if (a !== Infinity) Hall.applause(pb ? 1 : beat ? .7 : .3, pb ? 5.5 : beat ? 3.8 : 2.2);
+  renderComp();
+}
+
+/* judge's inspection calls, sent early by the measured voice delay so they land on time */
+function judgeCalls() {
+  clearJudge(false);
+  const voice = CO().judge && tts !== false, lead = voice ? (tts ? ttsLat : 150) : 0;
+  [[8, 'Eight seconds', [880]], [12, 'Twelve seconds', [880, 880]]].forEach(([s, txt, beeps]) => {
+    C.jt.push(setTimeout(() => { if (st === 'insp') voice ? speak('judge', txt) : tone(beeps); }, Math.max(0, s * 1000 - lead)));
+    C.jt.push(setTimeout(() => { if (st === 'insp') showJudge(txt); }, s * 1000));
+  });
+  hideJudge();
+}
+function clearJudge(hide = true) { C.jt.forEach(clearTimeout); C.jt = []; if (hide) hideJudge(); }
+let jHide = 0;
+function showJudge(text, keep) {
+  const j = $('judge'); j.querySelector('span').textContent = text; j.hidden = false;
+  clearTimeout(jHide); if (!keep) jHide = setTimeout(hideJudge, 3200);
+}
+function hideJudge() { clearTimeout(jHide); $('judge').hidden = true; }
+
+/* voices: Claude voice where offered, else the browser's own; text always on screen */
+let tts = null, ttsLat = 700, ttsAsk = 0;
+const ANN = [
+  g => 'Group ' + g + ' for three by three, please make your way to the competitor area.',
+  g => 'Scramblers for group ' + g + ', please come to the scrambling table.',
+  () => 'If you are judging the next group, please come to the front now.',
+  () => 'Please keep the area around the stations clear. Thank you.',
+  () => 'Competitors, remember to check your result before you sign your scorecard.',
+  g => 'We are still missing a few competitors from group ' + g + '. Please check in at the front desk.',
+  () => 'Lunch will be served after this round.',
+  () => 'Runners, we need more scorecards at the judging tables.',
+  () => 'Please silence your phones in the competition area.',
+  g => 'Group ' + g + ', you are up after this group. Please get your cubes ready.'
+];
+function say(who, text, keep) { if (who === 'judge') showJudge(text, keep); speak(who, text); }
+function speak(who, text) {
+  const o = CO(); if (who === 'judge' ? !o.judge : !o.ann) return;
+  if (tts) {
+    ttsAsk = performance.now();
+    tts.speak(text, { voice: who === 'judge' ? 'rounded' : 'glassy', rate: who === 'judge' ? 1.1 : 1, language: 'en' }).catch(e => {
+      const c = e && e.code;
+      if (c === 'not_granted') tts = false;
+      else if (c !== 'stopped' && who === 'judge') webSay(text, who);
+    });
+  } else if (tts === null) webSay(text, who);
+}
+function webSay(text, who) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = who === 'judge' ? 1.1 : .95; u.pitch = who === 'judge' ? 1 : .85; u.volume = who === 'judge' ? 1 : .75;
+    if (who === 'judge') speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch {}
+}
+function stopVoice() { try { tts && tts.stop().catch(() => {}); } catch {} try { speechSynthesis.cancel(); } catch {} }
+function announce() {
+  if (!C.on || st === 'insp' || C.phase === 'ready') return;
+  speak('ann', pick(ANN)(1 + Math.floor(Math.random() * 9)));
+}
+
+/* the hall: everything synthesized with Web Audio */
+const Hall = {
+  on: false, t: [], src: [],
+  level() { return Math.pow(CO().crowd / 100, 1.5) * 1.1; },
+  setLevel() { if (this.out) this.out.gain.setTargetAtTime(this.level(), ac.currentTime, .15); },
+  start() {
+    if (this.on || !ac) return;
+    this.on = true;
+    const out = this.out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
+    out.gain.setTargetAtTime(this.level(), ac.currentTime, 1.5);
+    const rev = this.rev = ac.createConvolver(); rev.buffer = this.ir(2.8); rev.connect(out);
+    this.noise = this.noise || this.mkNoise(3);
+    // room tone: air handling + far-away rumble
+    const rt = ac.createBufferSource(); rt.buffer = this.noise; rt.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 280;
+    const rg = ac.createGain(); rg.gain.value = .16;
+    rt.connect(lp); lp.connect(rg); rg.connect(out); rt.start(); this.src.push(rt);
+    // chatter bus
+    const bus = ac.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 1500;
+    const bw = ac.createGain(); bw.gain.value = .9; bus.connect(bw); bw.connect(rev);
+    const bd = ac.createGain(); bd.gain.value = .22; bus.connect(bd); bd.connect(out);
+    for (let k = 0; k < 10; k++) this.voice(bus);
+    this.every(() => this.cubeSolve(), 2500, 11000);
+    this.every(() => this.cubeSolve(), 6000, 20000);
+    this.every(() => this.applause(.12 + Math.random() * .35, 1.4 + Math.random() * 2), 22000, 65000);
+    this.every(() => this.chair(), 12000, 40000);
+    this.every(() => announce(), 45000, 110000);
+  },
+  stop() {
+    if (!this.on) return;
+    this.on = false; this.t.forEach(clearTimeout); this.t = [];
+    const o = this.out, src = this.src; this.src = []; this.out = null;
+    o.gain.setTargetAtTime(0, ac.currentTime, .3);
+    setTimeout(() => { src.forEach(s => { try { s.stop(); } catch {} }); o.disconnect(); }, 1600);
+  },
+  later(fn, ms) { const id = setTimeout(() => { this.t = this.t.filter(x => x !== id); if (this.on) fn(); }, ms); this.t.push(id); },
+  every(fn, a, b) { const go = () => { fn(); this.later(go, a + Math.random() * (b - a)); }; this.later(go, a * .4 + Math.random() * (b - a) * .5); },
+  mkNoise(sec) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; },
+  ir(sec) {
+    const n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate), pre = Math.floor(ac.sampleRate * .02);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = pre; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.5) * .6; }
+    return b;
+  },
+  send(node, wet) {
+    const w = ac.createGain(), d = ac.createGain(); w.gain.value = wet; d.gain.value = 1 - wet;
+    node.connect(w); w.connect(this.rev); node.connect(d); d.connect(this.out);
+  },
+  voice(bus) {     // one distant talker: a buzzy source shaped by moving vowel formants, in syllables
+    const o = ac.createOscillator(); o.type = 'sawtooth';
+    const base = 90 + Math.random() * 140; o.frequency.value = base;
+    const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
+    f1.type = f2.type = 'bandpass'; f1.Q.value = 5; f2.Q.value = 7;
+    const env = ac.createGain(); env.gain.value = 0;
+    const pan = ac.createStereoPanner(); pan.pan.value = Math.random() * 1.7 - .85;
+    const amp = .12 + Math.random() * .22;
+    o.connect(f1); o.connect(f2); f1.connect(env); f2.connect(env); env.connect(pan); pan.connect(bus);
+    o.start(); this.src.push(o);
+    const V = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870], [500, 1500], [660, 1700], [440, 1020]];
+    const phrase = () => {
+      let t = ac.currentTime + .05;
+      const n = 3 + Math.floor(Math.random() * 14);
+      for (let i = 0; i < n; i++) {
+        const d = .07 + Math.random() * .17, v = pick(V);
+        f1.frequency.setTargetAtTime(v[0], t, .025); f2.frequency.setTargetAtTime(v[1], t, .025);
+        o.frequency.setTargetAtTime(base * (.82 + Math.random() * .4), t, .05);
+        env.gain.setTargetAtTime(amp * (.45 + Math.random() * .55), t, .018);
+        env.gain.setTargetAtTime(0, t + d * .72, .03);
+        t += d + (Math.random() < .12 ? .12 : 0);
+      }
+      this.later(phrase, (t - ac.currentTime + .25 + Math.random() * 2.6) * 1000);
+    };
+    this.later(phrase, Math.random() * 2500);
+  },
+  click(t, pan, g, f) {
+    const s = ac.createBufferSource(); s.buffer = this.noise;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * (.8 + Math.random() * .4); bp.Q.value = 2.2;
+    const e = ac.createGain(); e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(.0008, t + .028);
+    const p = ac.createStereoPanner(); p.pan.value = pan;
+    s.connect(bp); bp.connect(e); e.connect(p); this.send(p, .45);
+    s.start(t, Math.random() * 2.5, .035);
+  },
+  thump(t, pan, g) {   // hands slapping a stackmat
+    const s = ac.createBufferSource(); s.buffer = this.noise;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+    const e = ac.createGain(); e.gain.setValueAtTime(g * 4, t); e.gain.exponentialRampToValueAtTime(.001, t + .09);
+    const p = ac.createStereoPanner(); p.pan.value = pan;
+    s.connect(lp); lp.connect(e); e.connect(p); this.send(p, .4); s.start(t, Math.random() * 2.5, .1);
+    this.click(t + .004, pan, g * .9, 1400);
+  },
+  cubeSolve() {      // someone nearby solving: bursts of turns, look-ahead pauses, a timer slap at the end
+    const pan = Math.random() * 1.8 - .9, g = .05 + Math.random() * .2, f = 1800 + Math.random() * 2600, tps = 5 + Math.random() * 7, dur = 5 + Math.random() * 13;
+    let t = ac.currentTime + .1; const end = t + dur;
+    while (t < end) {
+      if (Math.random() < .07) t += .25 + Math.random() * .8;
+      this.click(t, pan, g * (.55 + Math.random() * .45), f);
+      if (Math.random() < .5) this.click(t + .012, pan, g * .4, f * 1.3);
+      t += (1 / tps) * (.55 + Math.random() * .9);
+    }
+    this.thump(end + .05, pan, g);
+    if (Math.random() < .18) this.later(() => this.applause(.15 + Math.random() * .3, 1.2 + Math.random() * 1.6), (dur + .7) * 1000);
+  },
+  applause(k, dur) {
+    if (!this.on || !ac) return;
+    const n = Math.round(3 + k * 32), t0 = ac.currentTime + .05;
+    for (let c = 0; c < n; c++) {
+      const pan = Math.random() * 1.8 - .9, f = 900 + Math.random() * 1700, rate = 3.3 + Math.random() * 2.2, g = (.05 + Math.random() * .12) * (.6 + k * .6);
+      let t = t0 + Math.random() * .45; const end = t0 + dur * (.65 + Math.random() * .5);
+      while (t < end) {
+        const fade = 1 - Math.pow((t - t0) / (end - t0), 2);
+        const s = ac.createBufferSource(); s.buffer = this.noise;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.1;
+        const e = ac.createGain(); e.gain.setValueAtTime(g * fade, t); e.gain.exponentialRampToValueAtTime(.0008, t + .035);
+        const p = ac.createStereoPanner(); p.pan.value = pan;
+        s.connect(bp); bp.connect(e); e.connect(p); this.send(p, .5); s.start(t, Math.random() * 2.5, .04);
+        t += (1 / rate) * (.85 + Math.random() * .3);
+      }
+    }
+  },
+  chair() {          // a chair scraping on the hall floor
+    const t = ac.currentTime + .05, d = .25 + Math.random() * .45;
+    const s = ac.createBufferSource(); s.buffer = this.noise;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 9;
+    bp.frequency.setValueAtTime(220 + Math.random() * 120, t); bp.frequency.linearRampToValueAtTime(450 + Math.random() * 300, t + d);
+    const e = ac.createGain(); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(.5, t + .05); e.gain.setValueAtTime(.5, t + d - .08); e.gain.exponentialRampToValueAtTime(.0001, t + d);
+    const p = ac.createStereoPanner(); p.pan.value = Math.random() * 1.8 - .9;
+    s.connect(bp); bp.connect(e); e.connect(p); this.send(p, .55); s.start(t, Math.random() * 2, d + .05);
+  }
+};
+
+/* competition rendering */
+const SIG = '<svg viewBox="0 0 60 24" aria-label="signed"><path d="M3 17c5-9 9-12 11-6s-2 9 3 5 7-11 11-7-3 9 2 7 9-9 13-5 4 5 13 1" fill="none" stroke="#1f3fae" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function renderComp() {
+  document.body.classList.toggle('comp', C.on);
+  $('compBtn').textContent = C.on ? 'Leave competition' : 'Competition';
+  $('compBtn').classList.toggle('pri', !C.on);
+  if (!C.on) { $('time').hidden = false; $('sub').hidden = false; hideJudge(); return; }
+  const ph = C.phase, o = CO(), idle = st === 'idle' && !hold && !arm;
+  $('cIntro').hidden = ph !== 'intro'; $('cDone').hidden = ph !== 'done';
+  const mid = !(ph === 'intro' || ph === 'done');
+  $('time').hidden = !mid; $('sub').hidden = !mid;
+  // scramble band
+  const lbl = $('scrLbl'), scr = $('scr');
+  if (!mid) { lbl.textContent = '3x3 · ' + C.round + ' · Group ' + C.group; scr.className = 'wait'; scr.textContent = ph === 'intro' ? 'Your scrambles appear here once the round starts.' : 'Round complete.'; drawNet(null); }
+  else if (ph === 'wait') { lbl.textContent = 'Attempt ' + C.att + ' of 5'; scr.className = 'wait'; scr.textContent = 'The scrambler is bringing your cube…'; drawNet(null); }
+  else { lbl.textContent = 'Attempt ' + C.att + ' of 5 · scramble your cube with this'; showScr(); }
+  // stage
+  if (idle && mid) {
+    paint('');
+    $('time').textContent = ph === 'sign' && C.pend ? label(C.pend) : '0.00';
+    $('sub').textContent = ph === 'wait' ? 'Waiting for your cube…'
+      : ph === 'scr' && btLive() ? (touchy ? 'Scramble it, then tap Start inspection' : 'Scramble it, then press Space to start inspection')
+      : ph === 'scr' ? (touchy ? 'Scramble it, cover it, then tap Cube scrambled' : 'Scramble it, cover it, then press Space')
+      : ph === 'ready' ? (touchy ? 'Touch the timer to start inspection' : 'Press Space to start inspection')
+      : (touchy ? 'Check the result, then sign' : 'Check the result, then sign (Space)');
+  }
+  const act = $('cAct'); act.hidden = !(ph === 'scr' || ph === 'sign'); act.textContent = ph === 'scr' ? (btLive() ? 'Start inspection' : 'Cube scrambled') : 'Sign scorecard';
+  $('cpen').hidden = !(ph === 'sign' && C.pend);
+  if (ph === 'sign' && C.pend) for (const b of $('cpen').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', String(Number(b.dataset.p) === (C.pend.p > 0 ? 2000 : C.pend.p)));
+  if (ph === 'intro') {
+    $('ciTitle').textContent = '3x3 · ' + C.round;
+    $('cCrowd').value = String(o.crowd); $('cAnn').checked = o.ann; $('cJudge').checked = o.judge; $('cWaits').checked = o.waits;
+  }
+  if (ph === 'done' && C.sum) {
+    const m = C.sum;
+    $('cdKick').textContent = m.pb ? 'New best competition average' : C.round + ' complete';
+    $('cdAvg').innerHTML = '<small>Average of 5</small>' + esc(fmtAvg(m.a));
+    let line = 'Best single ' + fmt(m.best) + '.';
+    if (m.a !== Infinity && C.bl != null) {
+      const dlt = m.a - C.bl;
+      line += ' <span class="' + (dlt <= 0 ? 'up' : 'down') + '">' + esc(fmtAvg(Math.abs(dlt))) + (dlt <= 0 ? ' faster' : ' slower') + '</span> than your practice ' + esc(C.blN) + ' (' + esc(fmtAvg(C.bl)) + ').';
+    } else if (m.a === Infinity) line += ' Two DNFs make the average a DNF.';
+    $('cdLine').innerHTML = line;
+  }
+  // scorecard
+  let rows = '';
+  for (let k = 1; k <= 5; k++) {
+    const done = C.res[k - 1], pend = k === C.att && ph === 'sign' ? C.pend : null, v = done || pend;
+    const now = k === C.att && mid;
+    const ink = k === C.inkRow && Date.now() - C.inkAt < 800 ? ' ink' : '';
+    rows += '<tr' + (now ? ' class="now"' : '') + '><td>' + k + '</td><td>' + (v ? '<span class="hand' + ink + (pend ? ' pend' : '') + '">' + esc(label(v)) + '</span>' : '') + '</td><td>' + (v ? '<span class="hand">' + esc(C.judge) + '</span>' : '') + '</td><td>' + (done ? SIG : '') + '</td></tr>';
+  }
+  const fin = ph === 'done' && C.sum;
+  $('card').innerHTML =
+    '<div class="ph"><div><small>Competition</small><b>Practice Open</b></div><div><small>Event</small><b>3x3x3</b></div><div><small>Round</small><b>' + esc(C.round) + '</b></div><div><small>Group</small><b>' + C.group + '</b></div></div>' +
+    '<div class="who"><small>Competitor</small><span class="hand">You</span></div>' +
+    '<table><thead><tr><th>#</th><th>Result</th><th>Judge</th><th>Competitor</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="pf"><span><small>Average</small><span class="hand">' + (fin ? esc(fmtAvg(C.sum.a)) : '') + '</span></span><span><small>Best</small><span class="hand">' + (fin ? esc(fmt(C.sum.best)) : '') + '</span></span></div>';
+  // past rounds
+  const R = compRounds().filter(x => x.avg != null).slice(0, 20);
+  const bestAvg = R.reduce((p, x) => x.avg < p ? x.avg : p, Infinity);
+  $('hist').innerHTML = R.length ? '<div class="hr hd"><span style="text-align:left">Date</span><span>Average</span><span>Best</span><span>vs practice</span></div>' + R.map(x => {
+    const dlt = x.avg !== Infinity && x.bl != null ? x.avg - x.bl : null;
+    return '<div class="hr"><span style="text-align:left">' + esc(new Date(x.d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) + '</span><span><b' + (x.avg === bestAvg && x.avg !== Infinity ? ' class="pbr"' : '') + '>' + esc(fmtAvg(x.avg)) + '</b></span><span>' + esc(fmt(x.best)) + '</span><span class="' + (dlt == null ? '' : dlt <= 0 ? 'up' : 'down') + '">' + (dlt == null ? '–' : (dlt <= 0 ? '−' : '+') + esc(fmtAvg(Math.abs(dlt)))) + '</span></div>';
+  }).join('') : '<p class="empty" style="padding:6px 0">Finished rounds appear here, with how each compares to your practice average.</p>';
+}
+
+$('compBtn').addEventListener('click', () => C.on ? leaveComp() : enterComp());
+$('ciGo').addEventListener('click', () => startRound());
+$('cdNext').addEventListener('click', () => { nameRound(); startRound(); });
+$('cdLeave').addEventListener('click', leaveComp);
+$('cAct').addEventListener('click', () => { if (C.phase === 'sign') sign(); else compAction(); });
+$('cpen').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) setPend(Number(b.dataset.p)); });
+$('cCrowd').addEventListener('input', e => { CO().crowd = Number(e.target.value); Hall.setLevel(); });
+$('cCrowd').addEventListener('change', () => saveSettings());
+$('cAnn').addEventListener('change', e => { CO().ann = e.target.checked; e.target.blur(); saveSettings(); });
+$('cJudge').addEventListener('change', e => { CO().judge = e.target.checked; e.target.blur(); saveSettings(); });
+$('cWaits').addEventListener('change', e => { CO().waits = e.target.checked; e.target.blur(); saveSettings(); });
+use('tts').then(t => {
+  if (!t) return;
+  tts = t;
+  try { t.onState(({ state }) => { if (state === 'speaking' && ttsAsk) { ttsLat = Math.min(1500, Math.max(150, ttsLat * .6 + (performance.now() - ttsAsk) * .4)); ttsAsk = 0; } }); } catch {}
+});
+
+/* ---------- Bluetooth timer (GAN Smart Timer) ----------
+   Two ways in: the browser's Web Bluetooth where the page may use it, and in
+   the installed Windows app a small PowerShell helper that talks to the timer
+   through Windows' own Bluetooth and prints each packet. Both feed onGan(). */
+const GAN_SVC = '0000fff0-0000-1000-8000-00805f9b34fb', GAN_STATE = '0000fff5-0000-1000-8000-00805f9b34fb';
+const BT = { st: 'off', via: '', name: '', err: '', proc: null, dev: null, user: false, buf: '', webNo: false, seen: new WeakSet(), retry: 0 };
+let desk = null, inst = null, instState = 'unavailable';
+function btLive() { return BT.st === 'on'; }
+function crc16(u, a, b) {
+  let c = 0xFFFF;
+  for (let i = a; i < b; i++) { c ^= u[i] << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+  return c;
+}
+// packet: FE .. .. state [min sec ms(le16)] .. crc(le16), CRC-16/CCITT over bytes 2..n-2
+function ganParse(u) {
+  const n = u.length; if (n < 6 || u[0] !== 0xFE) return null;
+  if ((u[n - 2] | u[n - 1] << 8) !== crc16(u, 2, n - 2)) return null;
+  const s = u[3];
+  return { s, ms: s === 4 && n >= 10 ? u[4] * 60000 + u[5] * 1000 + (u[6] | u[7] << 8) : null };
+}
+// timer states: 6 hands on, 1 get set (green), 2 hands off too early, 3 running, 4 stopped, 5 reset, 7 finished
+function onGan(e, at) {
+  const s = e.s;
+  if (s === 0) return;   // not a state change (the timer also sends other packet types)
+  const compOk = !C.on || C.phase === 'ready' || C.phase === 'scr';   // in a round, the timer counts once your cube is here
+  if (s === 3) {
+    if (st === 'run') return;
+    if (st === 'idle' && !compOk) return;
+    hold = false; ready = false; arm = false; clearTimeout(holdT);
+    start(at); return;
+  }
+  if (s === 4) { if (st === 'run' && e.ms != null) stop(at, e.ms); return; }
+  if (st === 'run') return;
+  if (s === 5 || s === 7 || s === 2) { if (hold) cancelHold(); if (st === 'insp') $('sub').textContent = 'Hands on the timer when you are ready'; return; }
+  if (st === 'idle' && !compOk) return;
+  if (s === 6) {
+    hold = true; ready = false; arm = false; paint('hold');
+    $('pb').hidden = true; $('time').classList.remove('pb');
+    if (st === 'idle') $('time').textContent = '0.00';
+    $('sub').textContent = 'Wait for green';
+  } else if (s === 1) {
+    hold = true; ready = true; paint('ready');
+    $('sub').textContent = 'Lift your hands to start';
+  }
+}
+const niceName = n => (n || '').replace(/_/g, ' ').trim() || 'GAN timer';
+function btSet(s) {
+  const was = BT.st; BT.st = s;
+  if (was !== 'on' && s === 'on') toast(BT.name + ' connected');
+  if (was === 'on' && s !== 'on') { toast('Timer disconnected'); if (hold && st !== 'run') cancelHold(); }
+  btRender();
+  if (st === 'idle' && !hold && !arm) idleText();
+}
+function btConnect() {
+  BT.user = false; BT.err = '';
+  if (desk && desk.childProcess) return winConnect(true);
+  if (webOK()) return webConnect();
+  btRender();
+}
+function btDisconnect() {
+  BT.user = true; clearTimeout(BT.retry);
+  const p = BT.proc; BT.proc = null; if (p) p.kill().catch(() => {});
+  const d = BT.dev; BT.dev = null; try { d && d.gatt && d.gatt.connected && d.gatt.disconnect(); } catch {}
+  BT.err = ''; LS.set('ct.gan', null); btSet('off');
+}
+const webOK = () => !BT.webNo && !!(navigator.bluetooth && navigator.bluetooth.requestDevice) &&
+  !(document.featurePolicy && document.featurePolicy.allowsFeature && !document.featurePolicy.allowsFeature('bluetooth'));
+
+async function webConnect() {
+  let d;
+  try {
+    d = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'GAN' }, { namePrefix: 'gan' }, { namePrefix: 'Gan' }], optionalServices: [GAN_SVC] });
+  } catch (er) {
+    if (er && er.name === 'NotFoundError' && !/policy|disallowed/i.test(er.message || '')) return btRender();   // chooser closed
+    BT.webNo = true; return btRender();      // this page may not use Bluetooth here
+  }
+  webUse(d, 'connecting');
+}
+function webUse(d, st0) {
+  BT.dev = d; BT.via = 'web'; BT.name = niceName(d.name); BT.user = false;
+  d.addEventListener('gattserverdisconnected', () => {
+    if (BT.dev !== d || BT.user) return;
+    btSet('wait'); clearTimeout(BT.retry); BT.retry = setTimeout(() => webLink(d), 2000);
+  });
+  btSet(st0); webLink(d);
+}
+// a timer this browser was allowed to use before: reconnect without asking (Chrome remembers it where supported)
+async function webAuto() {
+  if (!STANDALONE || LS.get('ct.gan', null) !== 'web' || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  try {
+    const d = (await navigator.bluetooth.getDevices()).find(x => /^gan/i.test(x.name || ''));
+    if (d && !BT.dev) webUse(d, 'wait');
+  } catch {}
+}
+async function webLink(d) {
+  if (BT.dev !== d || BT.user) return;
+  try {
+    const srv = await d.gatt.connect();
+    const ch = await (await srv.getPrimaryService(GAN_SVC)).getCharacteristic(GAN_STATE);
+    if (!BT.seen.has(ch)) {
+      BT.seen.add(ch);
+      ch.addEventListener('characteristicvaluechanged', ev => {
+        const at = performance.now(), v = ev.target.value;
+        const e = ganParse(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); if (e) onGan(e, at);
+      });
+    }
+    await ch.startNotifications();
+    if (BT.dev === d && !BT.user) { LS.set('ct.gan', 'web'); btSet('on'); }
+  } catch {
+    if (BT.dev !== d || BT.user) return;
+    if (BT.st !== 'wait') btSet('wait');
+    clearTimeout(BT.retry); BT.retry = setTimeout(() => webLink(d), 5000);
+  }
+}
+
+async function winConnect(ask) {
+  const d = desk;
+  try {
+    if ((await d.os.platform()) !== 'win32') { BT.err = 'The Bluetooth helper only runs on Windows for now.'; return btSet('off'); }
+    let p = await d.permissions.state('full-access');
+    if (p === 'prompt' && ask) p = (await d.permissions.request(['full-access']))['full-access'];
+    if (p !== 'granted') { BT.err = p === 'denied' ? 'deny' : p === 'prompt' ? '' : 'Full access is not available in this window right now. Try again in a moment.'; return btSet('off'); }
+    if (BT.proc) return;
+    btSet('connecting');
+    const home = (await d.os.homedir()).replace(/[\\/]+$/, '');
+    await d.fs.mkdir('~/.cube-timer', { recursive: true });
+    await d.fs.writeFile('~/.cube-timer/gan-bridge.ps1', $('ganPs').textContent.trim().replace(/\r?\n/g, '\r\n') + '\r\n', 'utf8');
+    const saved = String(LS.get('ct.gan', '0')), want = /^[0-9A-Fa-f]{12}$/.test(saved) ? saved : '0';
+    const pr = d.childProcess.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', home + '\\.cube-timer\\gan-bridge.ps1', '-Want', want]);
+    BT.proc = pr; BT.via = 'win'; BT.buf = '';
+    pr.stdout.on('data', ch => {
+      if (BT.proc !== pr) return;
+      BT.buf += ch; let i;
+      while ((i = BT.buf.indexOf('\n')) >= 0) { const line = BT.buf.slice(0, i).trim(); BT.buf = BT.buf.slice(i + 1); if (line) winLine(line); }
+    });
+    pr.on('error', er => { if (BT.proc !== pr) return; BT.proc = null; BT.err = String(er && er.message || er); btSet('off'); });
+    pr.on('exit', code => { if (BT.proc !== pr) return; BT.proc = null; if (!BT.err) BT.err = 'The Bluetooth helper stopped (code ' + code + ').'; btSet('off'); });
+  } catch (er) { BT.err = String(er && er.message || er); btSet('off'); }
+}
+function winLine(l) {
+  const at = performance.now(), k = l[0], rest = l.slice(2).trim();
+  if (k === 'N') {
+    const u = new Uint8Array(rest.length >> 1);
+    for (let i = 0; i < u.length; i++) u[i] = parseInt(rest.substr(i * 2, 2), 16);
+    const e = ganParse(u); if (e) onGan(e, at);
+  } else if (k === 'S') { if (BT.st !== 'wait' && BT.st !== 'search') btSet(BT.name ? 'wait' : 'search'); }
+  else if (k === 'C') {
+    const [a, ...n] = rest.split(' ');
+    LS.set('ct.gan', a); BT.name = niceName(n.join(' ')); BT.err = ''; btSet('on');
+  } else if (k === 'D') { if (BT.st === 'on') btSet('wait'); }
+  else if (k === 'E') {
+    BT.err = rest === 'btoff' ? 'Bluetooth is turned off on this computer. Turn it on in Windows settings and the app will keep looking.'
+      : rest === 'nobt' ? 'This computer has no Bluetooth adapter.' : rest.startsWith('compile') ? 'The Bluetooth helper could not start: ' + rest : 'Timer: ' + rest;
+    btRender();
+  }
+}
+
+const BTL = { off: 'Connect timer', connecting: 'Connecting…', search: 'Turn timer on', wait: 'Timer asleep', on: '' };
+function btRender() {
+  const b = $('btBtn'), s = BT.st, bad = s === 'off' && BT.err && BT.err !== 'deny' ? 1 : 0;
+  b.className = 'bt' + (s === 'on' ? ' on' : s === 'off' ? (bad || BT.err === 'deny' ? ' err' : '') : ' wait');
+  b.querySelector('span').textContent = s === 'on' ? BT.name : BTL[s];
+  b.title = s === 'on' ? BT.name + ' connected' : 'Bluetooth timer';
+  const win = !!(desk && desk.childProcess), web = !win && webOK(), can = win || web;
+  const box = $('btSt'); box.className = 'btst' + (s === 'on' ? ' on' : s === 'off' ? (bad ? ' err' : '') : ' wait');
+  box.querySelector('span').textContent = s === 'on' ? 'Connected to ' + BT.name + '. Your timer runs the solves now.'
+    : s === 'connecting' ? 'Connecting…'
+    : s === 'search' ? 'Looking for your timer. Turn it on and keep it near this computer.'
+    : s === 'wait' ? 'The timer went to sleep or out of range. Turn it on and it reconnects by itself.'
+    : can ? 'Not connected.' : STANDALONE ? 'This browser can’t use Bluetooth.' : 'Bluetooth can’t be used from this page here.';
+  const er = $('btErr'); er.hidden = !BT.err || BT.err === 'deny';
+  er.textContent = BT.err === 'deny' ? '' : BT.err;
+  $('btHow').innerHTML = (win ? [
+      'Turn the timer on.',
+      'Press Connect. The first time, Claude asks you to give this app full access.',
+      'Inspection still starts with Space or a tap. The solve starts when you lift your hands off the timer and stops when you put them back.'
+    ] : web ? [
+      'Turn the timer on.',
+      'Press Connect and pick the timer whose name starts with GAN.',
+      'Inspection still starts with Space or a tap. The solve starts when you lift your hands off the timer and stops when you put them back.'
+    ] : STANDALONE ? [
+      'Open this page in Chrome or Edge (on Windows, macOS, Android or ChromeOS).',
+      'Turn the timer on, then press Connect timer.'
+    ] : [
+      'Install the desktop app (Windows), which talks to the timer through Windows’ own Bluetooth.',
+      'Open the app, then Connect timer.'
+    ]).map(x => '<li>' + esc(x) + '</li>').join('');
+  $('btNote').textContent = win ? 'Full access is used for one thing: the app saves a small listening script to the .cube-timer folder in your home folder and runs it with PowerShell. It only reads what the timer sends and never writes to it. Your timer is found again automatically next time.'
+    : web ? 'Uses your browser’s Bluetooth. If no timer shows up, make sure it is on and not connected to the GAN app on your phone.'
+    : STANDALONE ? 'This browser has no Web Bluetooth (Firefox and Safari don’t support it). Everything else works here as usual.'
+    : 'The timer needs Bluetooth, which this view doesn’t allow. Everything else works here as usual.';
+  $('btGo').hidden = !(can && s === 'off');
+  $('btOff').hidden = s === 'off';
+  $('btPerm').hidden = !(win && BT.err === 'deny');
+  const showInst = !can && (instState === 'available' || (instState === 'installed' && inst && inst.open));
+  $('btInst').hidden = !showInst; $('btInst').textContent = instState === 'installed' ? 'Open app' : 'Install app';
+  if (BT.err === 'deny') { er.hidden = false; er.textContent = 'Full access was turned off for this app, so it can’t reach Bluetooth. Turn it on under Permissions.'; }
+}
+$('btBtn').addEventListener('click', () => { btRender(); $('btD').showModal(); });
+$('btGo').addEventListener('click', btConnect);
+$('btOff').addEventListener('click', btDisconnect);
+$('btPerm').addEventListener('click', () => desk && desk.permissions.manage().then(() => btConnect(), () => {}));
+$('btInst').addEventListener('click', () => inst && (instState === 'installed' ? inst.open() : inst.request()).then(r => { if (r === 'installed') instState = 'installed'; btRender(); }, () => {}));
+addEventListener('pagehide', () => { const p = BT.proc; if (p) { BT.proc = null; p.kill().catch(() => {}); } });
+
+/* ---------- standalone app (GitHub Pages): install, offline, sync ---------- */
+function appSetup() {
+  ghRender(); webAuto();
+  const head = document.head, add = (tag, attrs) => { const el = document.createElement(tag); for (const k in attrs) el.setAttribute(k, attrs[k]); head.appendChild(el); };
+  add('link', { rel: 'manifest', href: 'manifest.webmanifest' });
+  add('link', { rel: 'icon', href: 'icons/icon-192.png', type: 'image/png' });
+  add('link', { rel: 'apple-touch-icon', href: 'icons/icon-192.png' });
+  add('meta', { name: 'theme-color', content: '#ffd500' });
+  const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (secure && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // the browser's own install prompt, behind the same Install app button the Claude version uses
+  let ask = null;
+  const b = $('instBtn');
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); ask = e; b.hidden = false; b.textContent = 'Install app';
+    b.onclick = async () => { if (!ask) return; ask.prompt(); try { await ask.userChoice; } catch {} ask = null; b.hidden = true; };
+  });
+  addEventListener('appinstalled', () => { b.hidden = true; toast('Installed: open Cube timer from your apps'); });
+}
+
+/* ---------- desktop app ---------- */
+function icon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#111113'; g.beginPath(); g.roundRect(0, 0, 256, 256, 56); g.fill();
+  const cols = ['#ffd500', '#1a55e0', '#ffd500', '#00a651', '#ffffff', '#e0262f', '#ff7a00', '#ffd500', '#ffffff'];
+  cols.forEach((col, k) => { g.fillStyle = col; g.beginPath(); g.roundRect(34 + (k % 3) * 64, 34 + Math.floor(k / 3) * 64, 56, 56, 12); g.fill(); });
+  return c.toDataURL('image/png');
+}
+async function desktopSetup() {
+  const d = await use('desktop');
+  if (d && d.app && d.app.dock) {
+    desk = d; d.app.dock.setIcon(icon()).catch(() => {});
+    btRender();
+    // reconnect the timer by itself if it was used before and access is still allowed
+    if (d.childProcess && LS.get('ct.gan', null)) {
+      const tryAuto = n => d.permissions.state('full-access').then(p => {
+        if (p === 'granted') winConnect(false);
+        else if (p === 'unavailable' && n > 0) setTimeout(() => tryAuto(n - 1), 3000);
+      }, () => {});
+      tryAuto(5);
+    }
+    return;
+  }
+  inst = d && d.install; if (!inst) return;
+  const b = $('instBtn');
+  const offer = async s => {
+    s = s || await inst.state().catch(() => 'unavailable');
+    instState = s === 'opened' || s === 'cancelled' ? instState : s; btRender();
+    const open = s === 'installed' && inst.open;
+    b.hidden = !(open || s === 'available');
+    b.textContent = open ? 'Open app' : 'Install app';
+    b.onclick = () => (open ? inst.open() : inst.request()).then(r => offer(r === 'installed' ? 'installed' : null), () => {});
+  };
+  offer();
+}
+
+/* ---------- boot ---------- */
+loadLocal(); rebuild(); renderAll(); syncUI(); btRender();
+startScrambler(); newScramble();
+connect();
+use('downloads').then(d => { downloads = d; if (!d && !STANDALONE) $('expBtn').hidden = true; });
+if (STANDALONE) appSetup();
+desktopSetup();
+}
+</script>
+</body>
+</html>
